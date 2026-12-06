@@ -23,28 +23,12 @@ import java.util.List;
 
 @Config
 public class BiobuzzLimelightCam extends LimelightCam {
-
-    public static int POSE_ARRAY_SIZE = 15; // how many poses that should be stored and averaged
-    public static int APRILTAG_PIPELINE_ID = 0;
-    public static double LINEAR_TOLERANCE = 5; // cm
-    public static double ANGULAR_TOLERANCE = 5;
-
-    private final Limelight3A limelight3A;
-    private final AprilTagLibrary tagLibrary;
-    private final CircularPoseArray poseArray;
-
-    private LLResult result;
-
-    public boolean useMT2 = true;
-
-
-
     public BiobuzzLimelightCam(OpMode opMode) {
         super(opMode);
     }
 
     public List<LLResultTypes.FiducialResult> getFilteredTags(Global.Alliance alliance) {
-        LLResult result = limelight3A.getLatestResult();
+        LLResult result = this.getResult();
 
         List<LLResultTypes.FiducialResult> group1 = new ArrayList<>();
         List<LLResultTypes.FiducialResult> group2 = new ArrayList<>();

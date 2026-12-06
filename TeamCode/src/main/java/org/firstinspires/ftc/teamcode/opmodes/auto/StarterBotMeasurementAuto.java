@@ -151,7 +151,7 @@ public class StarterBotMeasurementAuto extends OpMode {
         if (!filteredTags.isEmpty()) {
             telemetryA.addData(
                     "Target Tag Pose Relative to Robot",
-                    filteredTags.get(0).getPose()
+                    filteredTags.get(0).getTargetPoseCameraSpace()
             );
         }
 

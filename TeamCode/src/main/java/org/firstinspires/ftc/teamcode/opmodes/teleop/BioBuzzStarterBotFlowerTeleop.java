@@ -23,7 +23,6 @@
 
 package org.firstinspires.ftc.teamcode.opmodes.teleop;
 
-import static com.qualcomm.robotcore.hardware.DcMotor.RunMode.RUN_TO_POSITION;
 import static com.qualcomm.robotcore.hardware.DcMotor.ZeroPowerBehavior.BRAKE;
 
 import com.acmerobotics.dashboard.FtcDashboard;
@@ -35,8 +34,8 @@ import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
-import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
+import com.qualcomm.robotcore.hardware.Servo;
 
 
 /*
@@ -54,25 +53,23 @@ import com.qualcomm.robotcore.hardware.PIDFCoefficients;
  * we will also need to adjust the "PIDF" coefficients with some that are a better fit for our application.
  */
 @Config
-@TeleOp(name = "BioBuzz StarterBot Teleop", group = "StarterBot")
+@TeleOp(name = "BioBuzz StarterBot Flower Teleop", group = "StarterBot")
 //@Disabled
-public class BioBuzzCatapultTeleop extends OpMode {
-    final static float LAUNCHER_ENCODER_RESOLUTION = ((((1 + (46 / 17))) * (1 + (46 / 17))) * (1 + (46 / 17)) * 28);
-    public static int catapultLoadPosition = (int)(1 * LAUNCHER_ENCODER_RESOLUTION);
-    public static int catapultLaunchPosition = (int)(1.125 * LAUNCHER_ENCODER_RESOLUTION);
-    public boolean catapultLoading = false;
+public class BioBuzzStarterBotFlowerTeleop extends OpMode {
     private FtcDashboard dash;
 
-    private boolean leftTriggerWasPressed = false;
+    private boolean leftTriggerWasPressedOn1 = false;
+    private boolean leftTriggerWasPressedOn2 = false;
     private boolean isRunning = false;
+    private boolean isDown = false;
     // Declare OpMode members.
     private DcMotor leftFrontDrive = null;
     private DcMotor rightFrontDrive = null;
     private DcMotor leftBackDrive = null;
     private DcMotor rightBackDrive = null;
-    private DcMotor launcher = null;
+    private DcMotorEx launcher = null;
     private DcMotor intake = null;
-    private CRServo leftIntakeServo = null;
+    private Servo flowerServo = null;
     private CRServo rightIntakeServo = null;
     private CRServo windmillServo = null;
 
@@ -94,7 +91,6 @@ public class BioBuzzCatapultTeleop extends OpMode {
      * choose to declare these variables inside the arcadeDrive() function, instead we declare them
      * here so that we can access them in our main loop for telemetry.
      */
-
     double leftFrontPower;
     double rightFrontPower;
     double leftBackPower;
@@ -108,7 +104,7 @@ public class BioBuzzCatapultTeleop extends OpMode {
      */
     @Override
     public void init() {
-
+        
         dash = FtcDashboard.getInstance();
         /*
          * Initialize the hardware variables. Note that the strings used here as parameters
@@ -121,6 +117,10 @@ public class BioBuzzCatapultTeleop extends OpMode {
         rightBackDrive = hardwareMap.get(DcMotor.class, "right_back_drive");
         intake = hardwareMap.get(DcMotor.class, "intake");
         launcher = hardwareMap.get(DcMotorEx.class, "launcher");
+        windmillServo = hardwareMap.get(CRServo.class, "windmill");
+        flowerServo = hardwareMap.get(Servo.class, "flower_servo");
+        rightIntakeServo = hardwareMap.get(CRServo.class, "right_intake_servo");
+
         /*
          * To drive forward, most robots need the motor on one side to be reversed,
          * because the axles point in opposite directions. Pushing the left stick forward
@@ -153,17 +153,22 @@ public class BioBuzzCatapultTeleop extends OpMode {
          */
         launcher.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
-//        launcher.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(40, 0, 0, 12.5));
-
+        launcher.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(40, 0, 0, 12.5));
+        // Set flower servo to its UP position
+        flowerServo.setPosition(0.15);
         /*
          * set Feeders to an initial value to initialize the servo controller
          */
-        intake.setPower(0);
+
+        rightIntakeServo.setPower(0);
+        windmillServo.setPower(0);
+
         /*
          * Much like our drivetrain motors, we set the right intake servo to reverse so that both
          * servos work to pull elements into the intake.
          */
-        intake.setDirection(DcMotor.Direction.REVERSE);
+        rightIntakeServo.setDirection(DcMotorSimple.Direction.FORWARD);
+        windmillServo.setDirection(DcMotorSimple.Direction.FORWARD);
 
         /*
          * Tell the driver that initialization is complete.
@@ -213,22 +218,41 @@ public class BioBuzzCatapultTeleop extends OpMode {
          * allow us to avoid setting the same motors/servos power more than once per loop. That can
          * create erratic behavior.
          */
-        if (gamepad1.left_bumper && !leftTriggerWasPressed) {
+        if (gamepad1.left_bumper && !leftTriggerWasPressedOn1) {
             isRunning = !isRunning;
+
         }
-
-        leftTriggerWasPressed = gamepad1.left_bumper;
-
-        intakePower = gamepad1.right_trigger - gamepad1.left_trigger;
         if (isRunning) {
-            intakePower = 0.5;
+            intakePower = 1;
         }
+        else {
+            intakePower = 0;
+        }
+
+
+        leftTriggerWasPressedOn1 = gamepad1.left_bumper;
+
+        //intakePower = gamepad1.right_trigger - gamepad1.left_trigger;
+
+        if (gamepad2.left_bumper && !leftTriggerWasPressedOn2) {
+            isDown = !isDown;
+
+            if (isDown) {
+                flowerServo.setPosition(0.5); // DOWN
+            } else {
+                flowerServo.setPosition(0.15); // UP
+            }
+        }
+
+        leftTriggerWasPressedOn2 = gamepad2.left_bumper;
+
+        //intakePower = gamepad1.right_trigger - gamepad1.left_trigger;
 
         /*
          * The launch() function handles setting motor velocity, and running the windmill servo
          * to feed the elements into the launcher wheel.
          */
-        launch(launcher, gamepad1);
+        launch();
 
         /*
          * Here we set our intake motor and servos to their intake power. The order of operations
@@ -238,6 +262,8 @@ public class BioBuzzCatapultTeleop extends OpMode {
          * variable before we write it to our motor and servos.
          */
         intake.setPower(intakePower);
+        //leftIntakeServo.setPower(intakePower);
+        rightIntakeServo.setPower(intakePower);
 
         /*
          * Show motor powers on the Driver Station via telemetry.
@@ -247,8 +273,10 @@ public class BioBuzzCatapultTeleop extends OpMode {
          */
         telemetry.addData("Motors", "FL (%.2f), FR (%.2f), BL(%.2f), BR(%.2f)",
                 leftFrontPower, rightFrontPower, leftBackPower, rightBackPower);
-        telemetry.addData("Triggers", "left (%.2f, right (%.2f)", gamepad1.left_trigger, gamepad1.right_trigger);
+        telemetry.addData("Triggers", "left (%.2f, right (%.2f)",gamepad1.left_trigger, gamepad1.right_trigger);
+        telemetry.addData("Flywheel Speed (TPS)", launcher.getVelocity());
         TelemetryPacket packet = new TelemetryPacket();
+        packet.put("Flywheel Speed (TPS)", launcher.getVelocity());
         dash.sendTelemetryPacket(packet);
 
     }
@@ -261,7 +289,7 @@ public class BioBuzzCatapultTeleop extends OpMode {
     }
 
 
-    void mecanumDrive(double forward, double strafe, double rotate) {
+    void mecanumDrive(double forward, double strafe, double rotate){
 
         /* the denominator is the largest motor power (absolute value) or 1
          * This ensures all the powers maintain the same ratio,
@@ -281,40 +309,37 @@ public class BioBuzzCatapultTeleop extends OpMode {
 
     }
 
-    /*
-     * Calling gamepad1.right_bumper returns a boolean which will be true if the bumper is
-     * held down, and false if it is not. Notably, this will continue to be true for every
-     * cycle of our code that the driver holds down that bumper.
-     * The first step of our launch() function is checking to see if the user is currently
-     * holding down the right gamepad. If they are, then we want to start spinning up the launcher.
-     * Otherwise, we start spinning the launcher down.
-     */
-
-
-    /*
-     * Here we ask if the driver is currently pressing the right bumper, AND the launcher is
-     * spinning fast enough to make a successful shot. If it is, then we will turn on the
-     * windmill servo to start feeding the elements into the launcher motor. We also
-     * add some power to the intake power. This can sometimes help dislodge stuck elements from
-     * inside the hopper.
-     */
-
-    void launch(DcMotorEx launcher, Gamepad gamepad1) {
-        /* Here we load the catapult. Looking for the y button to be pressed,
-         * it runs to the wait position (1R).
+    void launch() {
+        /*
+         * Calling gamepad1.right_bumper returns a boolean which will be true if the bumper is
+         * held down, and false if it is not. Notably, this will continue to be true for every
+         * cycle of our code that the driver holds down that bumper.
+         * The first step of our launch() function is checking to see if the user is currently
+         * holding down the right gamepad. If they are, then we want to start spinning up the launcher.
+         * Otherwise, we start spinning the launcher down.
          */
-        if ((!catapultLoading) && (gamepad1.y)) {
-            catapultLoading = true;
-            launcher.setZeroPowerBehavior(BRAKE);
-            launcher.setMode(RUN_TO_POSITION);
-            launcher.setTargetPosition(launcher.getCurrentPosition() + catapultLoadPosition);
-            /* Set tolerance (determine what it should be) , then set power to run motor
-            Then below if we need a statement for x to launch and then set power 0
-            When launching, set zero power behavior to FLOAT
-             */
+        if (gamepad1.right_bumper) {
+            launcher.setVelocity(LAUNCHER_TARGET_VELOCITY);
+        } else {
+            launcher.setVelocity(0);
+
         }
 
+        /*
+         * Here we ask if the driver is currently pressing the right bumper, AND the launcher is
+         * spinning fast enough to make a successful shot. If it is, then we will turn on the
+         * windmill servo to start feeding the elements into the launcher motor. We also
+         * add some power to the intake power. This can sometimes help dislodge stuck elements from
+         * inside the hopper.
+         */
 
+        if (gamepad1.right_bumper && launcher.getVelocity() > LAUNCHER_MIN_VELOCITY) {
+            windmillServo.setPower(1);
+            intakePower += 0.5;
+        } else {
+            windmillServo.setPower(0);
+        }
     }
-}
 
+
+}

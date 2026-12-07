@@ -77,7 +77,6 @@ public class LimelightCam extends Localizer {
         } else {
             pose = null;
         }
-
     }
 
     public List<Integer> getDetectedTagIds() {

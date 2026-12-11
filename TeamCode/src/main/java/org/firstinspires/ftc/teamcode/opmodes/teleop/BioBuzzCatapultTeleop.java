@@ -58,7 +58,7 @@ import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 //@Disabled
 public class BioBuzzCatapultTeleop extends OpMode {
     final static float LAUNCHER_ENCODER_RESOLUTION = ((((1 + (46 / 17))) * (1 + (46 / 17))) * (1 + (46 / 17)) * 28);
-    public static int catapultLoadPosition = (int)(1 * LAUNCHER_ENCODER_RESOLUTION);
+    public static int CATAPULT_LOAD_POSITION = (int)(0.9 * LAUNCHER_ENCODER_RESOLUTION);
     public static int catapultLaunchPosition = (int)(1.125 * LAUNCHER_ENCODER_RESOLUTION);
     public boolean catapultLoading = false;
     private FtcDashboard dash;
@@ -70,7 +70,7 @@ public class BioBuzzCatapultTeleop extends OpMode {
     private DcMotor rightFrontDrive = null;
     private DcMotor leftBackDrive = null;
     private DcMotor rightBackDrive = null;
-    private DcMotor launcher = null;
+    private DcMotorEx launcher = null;
     private DcMotor intake = null;
     private CRServo leftIntakeServo = null;
     private CRServo rightIntakeServo = null;
@@ -225,8 +225,7 @@ public class BioBuzzCatapultTeleop extends OpMode {
         }
 
         /*
-         * The launch() function handles setting motor velocity, and running the windmill servo
-         * to feed the elements into the launcher wheel.
+         * The launch() function handles the catapult
          */
         launch(launcher, gamepad1);
 
@@ -299,7 +298,7 @@ public class BioBuzzCatapultTeleop extends OpMode {
      * inside the hopper.
      */
 
-    void launch(DcMotorEx launcher, Gamepad gamepad1) {
+    void launch(DcMotorEx launcher,Gamepad gamepad1) {
         /* Here we load the catapult. Looking for the y button to be pressed,
          * it runs to the wait position (1R).
          */
@@ -307,12 +306,20 @@ public class BioBuzzCatapultTeleop extends OpMode {
             catapultLoading = true;
             launcher.setZeroPowerBehavior(BRAKE);
             launcher.setMode(RUN_TO_POSITION);
-            launcher.setTargetPosition(launcher.getCurrentPosition() + catapultLoadPosition);
+            launcher.setTargetPosition(launcher.getCurrentPosition() + CATAPULT_LOAD_POSITION);
             /* Set tolerance (determine what it should be) , then set power to run motor
             Then below if we need a statement for x to launch and then set power 0
             When launching, set zero power behavior to FLOAT
              */
+            launcher.setTargetPositionTolerance ((int)(0.03125 * LAUNCHER_ENCODER_RESOLUTION));
         }
+        if ((catapultLoading) && (gamepad1.x)) {
+            launcher.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+            launcher.setPower(0);
+            catapultLoading = false;
+            launcher.setTargetPosition ((int)(launcher.getCurrentPosition() + 0.2 * LAUNCHER_ENCODER_RESOLUTION));
+        }
+
 
 
     }

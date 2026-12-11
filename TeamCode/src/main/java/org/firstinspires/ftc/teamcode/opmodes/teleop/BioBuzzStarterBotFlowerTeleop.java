@@ -62,6 +62,11 @@ public class BioBuzzStarterBotFlowerTeleop extends OpMode {
     private boolean leftTriggerWasPressedOn2 = false;
     private boolean isRunning = false;
     private boolean isDown = false;
+    private boolean dpadUpWasPressed = false;
+    private boolean dpadDownWasPressed = false;
+
+    private int selectedLauncherTargetVelocity = 1000;
+    private int selectedLauncherMinVelocity = 1050;
     // Declare OpMode members.
     private DcMotor leftFrontDrive = null;
     private DcMotor rightFrontDrive = null;
@@ -83,9 +88,12 @@ public class BioBuzzStarterBotFlowerTeleop extends OpMode {
      * in the launch() function to only run the windmill servo when the motor is spinning fast
      * enough to make a successful throw.
      */
-    public static int LAUNCHER_TARGET_VELOCITY = 1400; // Ticks / second
-    public static int LAUNCHER_MIN_VELOCITY = 1200;
-
+    public static int A_LAUNCHER_TARGET_VELOCITY = 1050; // Ticks / second
+    public static int A_LAUNCHER_MIN_VELOCITY = 1000;
+    public static int B_LAUNCHER_TARGET_VELOCITY = 1150;
+    public static int B_LAUNCHER_MIN_VELOCITY = 1100;
+    public static int C_LAUNCHER_TARGET_VELOCITY = 1250;
+    public static int C_LAUNCHER_MIN_VELOCITY = 1200;
     /*
      * These two variables store the power we need to apply to the motors. In other cases, we may
      * choose to declare these variables inside the arcadeDrive() function, instead we declare them
@@ -205,7 +213,35 @@ public class BioBuzzStarterBotFlowerTeleop extends OpMode {
          * more complex maneuvers.
          */
         mecanumDrive(-gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x);
+        // Launcher presets
+        if (gamepad1.y) {
+            selectedLauncherTargetVelocity = 1050;
+            selectedLauncherMinVelocity = 1000;
+        }
 
+        if (gamepad1.b) {
+            selectedLauncherTargetVelocity = 1150;
+            selectedLauncherMinVelocity = 1100;
+        }
+
+        if (gamepad1.a) {
+            selectedLauncherTargetVelocity = 1250;
+            selectedLauncherMinVelocity = 1200;
+        }
+
+        // D-pad fine adjustments
+        if (gamepad1.dpad_up && !dpadUpWasPressed) {
+            selectedLauncherTargetVelocity += 25;
+            selectedLauncherMinVelocity += 25;
+        }
+
+        if (gamepad1.dpad_down && !dpadDownWasPressed) {
+            selectedLauncherTargetVelocity -= 25;
+            selectedLauncherMinVelocity -= 25;
+        }
+
+        dpadUpWasPressed = gamepad1.dpad_up;
+        dpadDownWasPressed = gamepad1.dpad_down;
         /*
          * Set the intake power variable to equal the right trigger, minus the left trigger.
          * Each trigger outputs a signal from 0-1, with 0 as fully released, and 1 fully depressed.
@@ -275,6 +311,9 @@ public class BioBuzzStarterBotFlowerTeleop extends OpMode {
                 leftFrontPower, rightFrontPower, leftBackPower, rightBackPower);
         telemetry.addData("Triggers", "left (%.2f, right (%.2f)",gamepad1.left_trigger, gamepad1.right_trigger);
         telemetry.addData("Flywheel Speed (TPS)", launcher.getVelocity());
+        telemetry.addData("Flywheel Speed (TPS)", launcher.getVelocity());
+        telemetry.addData("Target Velocity", selectedLauncherTargetVelocity);
+        telemetry.addData("Minimum Velocity", selectedLauncherMinVelocity);
         TelemetryPacket packet = new TelemetryPacket();
         packet.put("Flywheel Speed (TPS)", launcher.getVelocity());
         dash.sendTelemetryPacket(packet);
@@ -310,35 +349,26 @@ public class BioBuzzStarterBotFlowerTeleop extends OpMode {
     }
 
     void launch() {
-        /*
-         * Calling gamepad1.right_bumper returns a boolean which will be true if the bumper is
-         * held down, and false if it is not. Notably, this will continue to be true for every
-         * cycle of our code that the driver holds down that bumper.
-         * The first step of our launch() function is checking to see if the user is currently
-         * holding down the right gamepad. If they are, then we want to start spinning up the launcher.
-         * Otherwise, we start spinning the launcher down.
-         */
+
+        // Spin up launcher while right bumper is held
         if (gamepad1.right_bumper) {
-            launcher.setVelocity(LAUNCHER_TARGET_VELOCITY);
+            launcher.setVelocity(selectedLauncherTargetVelocity);
         } else {
             launcher.setVelocity(0);
-
         }
 
-        /*
-         * Here we ask if the driver is currently pressing the right bumper, AND the launcher is
-         * spinning fast enough to make a successful shot. If it is, then we will turn on the
-         * windmill servo to start feeding the elements into the launcher motor. We also
-         * add some power to the intake power. This can sometimes help dislodge stuck elements from
-         * inside the hopper.
-         */
+        // Manual windmill control
+        double windmillPower = gamepad1.right_trigger - gamepad1.left_trigger;
 
-        if (gamepad1.right_bumper && launcher.getVelocity() > LAUNCHER_MIN_VELOCITY) {
-            windmillServo.setPower(1);
+        // Automatic feeding when launcher reaches minimum velocity
+        if (gamepad1.right_bumper &&
+                launcher.getVelocity() > selectedLauncherMinVelocity) {
+
+            windmillPower = 1;
             intakePower += 0.5;
-        } else {
-            windmillServo.setPower(0);
         }
+
+        windmillServo.setPower(windmillPower);
     }
 
 

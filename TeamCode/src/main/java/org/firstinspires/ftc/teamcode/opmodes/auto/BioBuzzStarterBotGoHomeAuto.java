@@ -72,6 +72,9 @@ public class BioBuzzStarterBotGoHomeAuto extends LinearOpMode {
     private CRServo leftIntakeServo = null;
     private CRServo rightIntakeServo = null;
     private CRServo windmillServo = null;
+    public int firstTimer = 1540;
+    public int secondTimer = 2240;
+    public int thirdTimer = 600;
 
     /*
      * These two variables are used to control the velocity of the launcher motor.
@@ -83,8 +86,8 @@ public class BioBuzzStarterBotGoHomeAuto extends LinearOpMode {
      * in the launch() function to only run the windmill servo when the motor is spinning fast
      * enough to make a successful throw.
      */
-    public static int LAUNCHER_TARGET_VELOCITY = 1275; // Ticks / second
-    public static int LAUNCHER_MIN_VELOCITY = 1225;
+    public static int LAUNCHER_TARGET_VELOCITY = 1000; // Ticks / second
+    public static int LAUNCHER_MIN_VELOCITY = 1050;
 
     /*
      * These two variables store the power we need to apply to the motors. In other cases, we may
@@ -177,15 +180,15 @@ public class BioBuzzStarterBotGoHomeAuto extends LinearOpMode {
         if (opModeIsActive()) {
 
 
-            //go left
+            // go left
             // at time = 1000, it went 67 cm
             launch();
             mecanumDrive(0, 0.5, 0);
-            sleep(1540);
+            sleep(firstTimer);
             mecanumDrive(-0.5, 0, 0);
-            sleep(2240);
+            sleep(secondTimer);
             mecanumDrive(0, 0.5, 0);
-            sleep(600);
+            sleep(thirdTimer);
             mecanumDrive(0, 0, 0);
             /*launch();
             mecanumDrive(0, -0.5, 0);

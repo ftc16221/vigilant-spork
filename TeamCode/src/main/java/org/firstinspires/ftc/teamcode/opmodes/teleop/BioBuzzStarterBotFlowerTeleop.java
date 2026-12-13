@@ -77,6 +77,7 @@ public class BioBuzzStarterBotFlowerTeleop extends OpMode {
     private Servo flowerServo = null;
     private CRServo rightIntakeServo = null;
     private CRServo windmillServo = null;
+    public static double flowerLowerHeight = 0.5;
 
     /*
      * These two variables are used to control the velocity of the launcher motor.
@@ -269,7 +270,7 @@ public class BioBuzzStarterBotFlowerTeleop extends OpMode {
             isDown = !isDown;
 
             if (isDown) {
-                flowerServo.setPosition(0.4); // DOWN
+                flowerServo.setPosition(flowerLowerHeight); // DOWN
             } else {
                 flowerServo.setPosition(0); // UP
             }

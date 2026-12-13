@@ -35,6 +35,7 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
+import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.subassemblies.MecDriveBase;
@@ -69,12 +70,12 @@ public class BioBuzzStarterBotGoHomeAuto extends LinearOpMode {
     private DcMotor rightBackDrive = null;
     private DcMotorEx launcher = null;
     private DcMotor intake = null;
-    private CRServo leftIntakeServo = null;
+    private Servo flowerServo = null;
     private CRServo rightIntakeServo = null;
     private CRServo windmillServo = null;
-    public int firstTimer = 1540;
-    public int secondTimer = 2240;
-    public int thirdTimer = 600;
+    public static int firstTimer = 1600;
+    public static int secondTimer = 2900;
+    public static int thirdTimer = 800;
 
     /*
      * These two variables are used to control the velocity of the launcher motor.
@@ -86,7 +87,7 @@ public class BioBuzzStarterBotGoHomeAuto extends LinearOpMode {
      * in the launch() function to only run the windmill servo when the motor is spinning fast
      * enough to make a successful throw.
      */
-    public static int LAUNCHER_TARGET_VELOCITY = 1000; // Ticks / second
+    public static int LAUNCHER_TARGET_VELOCITY = 1125; // Ticks / second
     public static int LAUNCHER_MIN_VELOCITY = 1050;
 
     /*
@@ -124,7 +125,7 @@ public class BioBuzzStarterBotGoHomeAuto extends LinearOpMode {
         intake = hardwareMap.get(DcMotor.class, "intake");
         launcher = hardwareMap.get(DcMotorEx.class, "launcher");
         windmillServo = hardwareMap.get(CRServo.class, "windmill");
-        leftIntakeServo = hardwareMap.get(CRServo.class, "left_intake_servo");
+        flowerServo = hardwareMap.get(Servo.class, "flower_servo");
         rightIntakeServo = hardwareMap.get(CRServo.class, "right_intake_servo");
 
         /*
@@ -157,7 +158,6 @@ public class BioBuzzStarterBotGoHomeAuto extends LinearOpMode {
         /*
          * set Feeders to an initial value to initialize the servo controller
          */
-        leftIntakeServo.setPower(0);
         rightIntakeServo.setPower(0);
         windmillServo.setPower(0);
 
@@ -165,7 +165,6 @@ public class BioBuzzStarterBotGoHomeAuto extends LinearOpMode {
          * Much like our drivetrain motors, we set the right intake servo to reverse so that both
          * servos work to pull elements into the intake.
          */
-        leftIntakeServo.setDirection(DcMotorSimple.Direction.REVERSE);
         rightIntakeServo.setDirection(DcMotorSimple.Direction.FORWARD);
         windmillServo.setDirection(DcMotorSimple.Direction.FORWARD);
 
@@ -239,7 +238,6 @@ public class BioBuzzStarterBotGoHomeAuto extends LinearOpMode {
 
                 intakePower = 0.5;
                 intake.setPower(intakePower);
-                leftIntakeServo.setPower(intakePower);
                 rightIntakeServo.setPower(intakePower);
             }
             telemetry.addData("Flywheel Speed (TPS)", launcher.getVelocity());
@@ -256,7 +254,6 @@ public class BioBuzzStarterBotGoHomeAuto extends LinearOpMode {
 
         intakePower = 0;
         intake.setPower(0);
-        leftIntakeServo.setPower(0);
         rightIntakeServo.setPower(0);
     }
 }

@@ -48,7 +48,7 @@ import com.qualcomm.robotcore.hardware.PIDFCoefficients;
  .
  */
 @Config
-@TeleOp(name = "BioBuzz StarterBot Teleop", group = "StarterBot")
+@TeleOp(name = "BioBuzz Catapult Teleop", group = "StarterBot")
 //@Disabled
 public class BioBuzzCatapultTeleop extends OpMode {
     final static float LAUNCHER_ENCODER_RESOLUTION = 1425.1F;

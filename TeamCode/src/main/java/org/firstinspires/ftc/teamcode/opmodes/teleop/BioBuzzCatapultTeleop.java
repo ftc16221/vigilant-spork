@@ -23,6 +23,7 @@
 
 package org.firstinspires.ftc.teamcode.opmodes.teleop;
 
+
 import static com.qualcomm.robotcore.hardware.DcMotor.RunMode.RUN_TO_POSITION;
 import static com.qualcomm.robotcore.hardware.DcMotor.ZeroPowerBehavior.BRAKE;
 
@@ -42,24 +43,18 @@ import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 /*
  * This file includes a teleop (driver-controlled) file for the goBILDA® StarterBot for the
  * 2026-2027 FIRST® Tech Challenge. It leverages a differential/Skid-Steer system for robot mobility,
- * one motor driving an intake roller, two servos which pull elements out of corners, and a high-speed
- * launcher motor.
- *
- * Likely the most niche concept we'll use in this example is closed-loop motor velocity control.
- * This control method reads the current speed as reported by the motor's encoder and applies a varying
- * amount of power to reach, and then hold a target velocity. The FTC SDK calls this control method
- * "RUN_USING_ENCODER". This contrasts to the default "RUN_WITHOUT_ENCODER" where you control the power
- * applied to the motor directly.
- * Since the dynamics of a launcher wheel system varies greatly from those of most other FTC mechanisms,
- * we will also need to adjust the "PIDF" coefficients with some that are a better fit for our application.
+ * one motor driving an intake roller, two servos which pull elements out of corners, and a choochoo
+ * linkage for the catapult launcher.
+ .
  */
 @Config
 @TeleOp(name = "BioBuzz StarterBot Teleop", group = "StarterBot")
 //@Disabled
 public class BioBuzzCatapultTeleop extends OpMode {
-    final static float LAUNCHER_ENCODER_RESOLUTION = ((((1 + (46 / 17))) * (1 + (46 / 17))) * (1 + (46 / 17)) * 28);
-    public static int CATAPULT_LOAD_POSITION = (int)(0.9 * LAUNCHER_ENCODER_RESOLUTION);
-    public static int catapultLaunchPosition = (int)(1.125 * LAUNCHER_ENCODER_RESOLUTION);
+    final static float LAUNCHER_ENCODER_RESOLUTION = 1425.1F;
+    public static float CATAPULT_LOAD_POSITION = 0.9F;
+    public static float CATAPULT_LAUNCH_POSITION = 1.125F;
+    public static float CATAPULT_TOLERANCE = 0.03125F;
     public boolean catapultLoading = false;
     private FtcDashboard dash;
 
@@ -72,22 +67,10 @@ public class BioBuzzCatapultTeleop extends OpMode {
     private DcMotor rightBackDrive = null;
     private DcMotorEx launcher = null;
     private DcMotor intake = null;
-    private CRServo leftIntakeServo = null;
-    private CRServo rightIntakeServo = null;
-    private CRServo windmillServo = null;
 
-    /*
-     * These two variables are used to control the velocity of the launcher motor.
-     * They are both in encoder ticks per second. The motors we use in the FIRST Tech Challenge
-     * have encoders with a resolution of 28 ticks per revolution. We can convert this to RPM
-     * by dividing the value by 28, to get to revolutions per second, before multiplying by 60
-     * to get revolutions per minute.
-     * We pass the target velocity variable to our motor to set the goal. We use the min velocity
-     * in the launch() function to only run the windmill servo when the motor is spinning fast
-     * enough to make a successful throw.
-     */
-    public static int LAUNCHER_TARGET_VELOCITY = 1400; // Ticks / second
-    public static int LAUNCHER_MIN_VELOCITY = 1200;
+
+
+
 
     /*
      * These two variables store the power we need to apply to the motors. In other cases, we may
@@ -138,11 +121,11 @@ public class BioBuzzCatapultTeleop extends OpMode {
          * slow down much faster when it is coasting. This creates a much more controllable
          * drivetrain. As the robot stops much quicker.
          */
-        leftFrontDrive.setZeroPowerBehavior(BRAKE);
-        rightBackDrive.setZeroPowerBehavior(BRAKE);
-        rightFrontDrive.setZeroPowerBehavior(BRAKE);
-        leftBackDrive.setZeroPowerBehavior(BRAKE);
-        intake.setZeroPowerBehavior(BRAKE);
+        leftFrontDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        rightBackDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        rightFrontDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        leftBackDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        intake.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
         /*
          * Here we set our launcher to the RUN_USING_ENCODER runmode.
@@ -151,7 +134,7 @@ public class BioBuzzCatapultTeleop extends OpMode {
          * into the port right beside the motor itself. And that the motors polarity is consistent
          * through any wiring.
          */
-        launcher.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        launcher.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 
 //        launcher.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(40, 0, 0, 12.5));
 
@@ -224,10 +207,7 @@ public class BioBuzzCatapultTeleop extends OpMode {
             intakePower = 0.5;
         }
 
-        /*
-         * The launch() function handles the catapult
-         */
-        launch(launcher, gamepad1);
+
 
         /*
          * Here we set our intake motor and servos to their intake power. The order of operations
@@ -237,13 +217,17 @@ public class BioBuzzCatapultTeleop extends OpMode {
          * variable before we write it to our motor and servos.
          */
         intake.setPower(intakePower);
+        /*
+         * The launch() function handles the catapult
+         */
+        launch(launcher, gamepad1);
+        /*
+         * Show motor powers on the Driver Station via telemetry.
+         */
+        /*
+         * Show motor powers on the Driver Station via telemetry.
+         */
 
-        /*
-         * Show motor powers on the Driver Station via telemetry.
-         */
-        /*
-         * Show motor powers on the Driver Station via telemetry.
-         */
         telemetry.addData("Motors", "FL (%.2f), FR (%.2f), BL(%.2f), BR(%.2f)",
                 leftFrontPower, rightFrontPower, leftBackPower, rightBackPower);
         telemetry.addData("Triggers", "left (%.2f, right (%.2f)", gamepad1.left_trigger, gamepad1.right_trigger);
@@ -280,48 +264,40 @@ public class BioBuzzCatapultTeleop extends OpMode {
 
     }
 
-    /*
-     * Calling gamepad1.right_bumper returns a boolean which will be true if the bumper is
-     * held down, and false if it is not. Notably, this will continue to be true for every
-     * cycle of our code that the driver holds down that bumper.
-     * The first step of our launch() function is checking to see if the user is currently
-     * holding down the right gamepad. If they are, then we want to start spinning up the launcher.
-     * Otherwise, we start spinning the launcher down.
-     */
 
 
-    /*
-     * Here we ask if the driver is currently pressing the right bumper, AND the launcher is
-     * spinning fast enough to make a successful shot. If it is, then we will turn on the
-     * windmill servo to start feeding the elements into the launcher motor. We also
-     * add some power to the intake power. This can sometimes help dislodge stuck elements from
-     * inside the hopper.
-     */
 
     void launch(DcMotorEx launcher,Gamepad gamepad1) {
         /* Here we load the catapult. Looking for the y button to be pressed,
          * it runs to the wait position (1R).
          */
-        if ((!catapultLoading) && (gamepad1.y)) {
-            catapultLoading = true;
+        if (launcher.isBusy()) {
+            return;
+        }
+        if ((!catapultLoading) ) {
             launcher.setZeroPowerBehavior(BRAKE);
+            launcher.setTargetPosition ((int)(launcher.getCurrentPosition() + CATAPULT_LOAD_POSITION * LAUNCHER_ENCODER_RESOLUTION));
             launcher.setMode(RUN_TO_POSITION);
-            launcher.setTargetPosition(launcher.getCurrentPosition() + CATAPULT_LOAD_POSITION);
+
             /* Set tolerance (determine what it should be) , then set power to run motor
             Then below if we need a statement for x to launch and then set power 0
             When launching, set zero power behavior to FLOAT
              */
-            launcher.setTargetPositionTolerance ((int)(0.03125 * LAUNCHER_ENCODER_RESOLUTION));
+            launcher.setTargetPositionTolerance ((int)(CATAPULT_TOLERANCE * LAUNCHER_ENCODER_RESOLUTION));
+            catapultLoading = true;
+
         }
-        if ((catapultLoading) && (gamepad1.x)) {
+        if ((catapultLoading) && (gamepad1.x) ) {
             launcher.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
             launcher.setPower(0);
+            launcher.setTargetPosition ((int)(CATAPULT_LAUNCH_POSITION));
             catapultLoading = false;
-            launcher.setTargetPosition ((int)(launcher.getCurrentPosition() + 0.2 * LAUNCHER_ENCODER_RESOLUTION));
+
         }
 
 
+        }
 
-    }
+
 }
 

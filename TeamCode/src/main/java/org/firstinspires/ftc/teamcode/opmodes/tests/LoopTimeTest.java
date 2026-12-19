@@ -1,7 +1,7 @@
 package org.firstinspires.ftc.teamcode.opmodes.tests;
 
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
-import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.eventloop.opmode.Utility;
 import com.qualcomm.robotcore.hardware.DcMotor;
 
 import org.firstinspires.ftc.teamcode.subassemblies.Indicator;
@@ -14,7 +14,9 @@ import org.firstinspires.ftc.teamcode.subassemblies.autonomous.localizers.Pinpoi
 import org.firstinspires.ftc.teamcode.util.Drawing;
 import org.firstinspires.ftc.teamcode.util.Global;
 
-@TeleOp(group = Global.OpModeGroup.TEST)
+@Utility(name = "Test Looptimes",
+        description = "Tests the time it takes for each loop to run, broken down by each subassembly.\nLooptimes should be >20 ms," +
+                "if they are greater than that the driver controls begin to have noticeable latency and PIDs perform worse")
 public class LoopTimeTest extends OpMode {
 
     MecDriveBase driveBase;

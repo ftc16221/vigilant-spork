@@ -2,14 +2,10 @@ package org.firstinspires.ftc.teamcode.opmodes.tests;
 
 import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
-import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-
-import org.firstinspires.ftc.robotcore.external.hardware.camera.controls.ExposureControl;
-//import org.firstinspires.ftc.teamcode.subassemblies.autonomous.localizers.GenericCam;
-import org.firstinspires.ftc.teamcode.util.Global;
+import com.qualcomm.robotcore.eventloop.opmode.Utility;
 
 @Disabled
-@TeleOp(group = Global.OpModeGroup.TEST)
+@Utility(name = "Test AprilTags", description = "Test functionality of AprilTag Recognition with a generic webcam")
 public class AprilTagTest extends LinearOpMode {
     @Override
     public void runOpMode() throws InterruptedException {

@@ -282,6 +282,7 @@ public class BioBuzzCatapultTeleop extends OpMode {
             launcher.setZeroPowerBehavior(BRAKE);
             launcher.setTargetPosition ((int)(launcher.getCurrentPosition() + CATAPULT_LOAD_POSITION * LAUNCHER_ENCODER_RESOLUTION));
             launcher.setMode(RUN_TO_POSITION);
+            launcher.setPower(0.2);
 
             launcher.setTargetPositionTolerance ((int)(CATAPULT_TOLERANCE * LAUNCHER_ENCODER_RESOLUTION));
             catapultLoading = true;

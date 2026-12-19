@@ -1,14 +1,15 @@
 package org.firstinspires.ftc.teamcode.opmodes.tests;
 
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
-import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.eventloop.opmode.Utility;
 import com.qualcomm.robotcore.hardware.DcMotor;
 
 import org.firstinspires.ftc.teamcode.subassemblies.MecDriveBase;
-import org.firstinspires.ftc.teamcode.util.Global;
 
 //@Config
-@TeleOp(group = Global.OpModeGroup.TEST)
+@Utility(name = "Test Motor Hardware Configuration",
+        description = "Runs drive motors in the order: LF, RF, LB, RB.\n" +
+        "Motors will rotate in the direction they are configured in driveBase class")
 public class MotorConfigTest extends LinearOpMode {
 
     public static double MOTOR_POWER = 0.2;

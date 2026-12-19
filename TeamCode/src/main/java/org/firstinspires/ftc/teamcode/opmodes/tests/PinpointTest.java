@@ -3,7 +3,7 @@ package org.firstinspires.ftc.teamcode.opmodes.tests;
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
-import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.eventloop.opmode.Utility;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
@@ -12,7 +12,9 @@ import org.firstinspires.ftc.teamcode.subassemblies.autonomous.localizers.Pinpoi
 import org.firstinspires.ftc.teamcode.util.Global;
 import org.firstinspires.ftc.teamcode.util.Pose;
 
-@TeleOp(group = Global.OpModeGroup.TEST)
+@Utility(name = "Test Pinpoint Odometry",
+        description = "Tests the goBILDA pinpoint odometry localization. It can also be used to find positions for autonomous, " +
+                "by starting the robot in a known position, moving to the desired position (with the gamepads), and noting the position values.")
 public class PinpointTest extends LinearOpMode{
 
     MecDriveBase driveBase;

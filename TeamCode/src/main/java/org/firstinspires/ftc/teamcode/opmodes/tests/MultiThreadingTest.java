@@ -1,13 +1,15 @@
 package org.firstinspires.ftc.teamcode.opmodes.tests;
 
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
-import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.eventloop.opmode.Utility;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.NormalizedColorSensor;
 
-import org.firstinspires.ftc.teamcode.util.Global;
-
-@TeleOp(group = Global.OpModeGroup.EXPLORATORY)
+@Disabled
+@Utility(name = "Test Multi-threading",
+        description = "Test the viability of multi-threading and view any looptime optimizations which may come with it.\n" +
+        "(multi-threading is not viable in this control system, running the test will reveal why we avoid multi-threading)")
 public class MultiThreadingTest extends OpMode {
 
     DcMotor motor1;

@@ -269,20 +269,20 @@ public class BioBuzzCatapultTeleop extends OpMode {
 
     void launch(DcMotorEx launcher,Gamepad gamepad1) {
         /* Here we load the catapult. Looking for the y button to be pressed,
-         * it runs to the wait position (1R).
+         * it runs to the load position (1R).
          */
         if (launcher.isBusy()) {
             return;
         }
+        /* The catapult is perpetually in the load position. When the routine of the robot starts
+         * it goes into the load position... press X to release the catapult and it launches
+         * thereafter returning to the load position
+         */
         if ((!catapultLoading) ) {
             launcher.setZeroPowerBehavior(BRAKE);
             launcher.setTargetPosition ((int)(launcher.getCurrentPosition() + CATAPULT_LOAD_POSITION * LAUNCHER_ENCODER_RESOLUTION));
             launcher.setMode(RUN_TO_POSITION);
 
-            /* Set tolerance (determine what it should be) , then set power to run motor
-            Then below if we need a statement for x to launch and then set power 0
-            When launching, set zero power behavior to FLOAT
-             */
             launcher.setTargetPositionTolerance ((int)(CATAPULT_TOLERANCE * LAUNCHER_ENCODER_RESOLUTION));
             catapultLoading = true;
 
@@ -290,7 +290,7 @@ public class BioBuzzCatapultTeleop extends OpMode {
         if ((catapultLoading) && (gamepad1.x) ) {
             launcher.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
             launcher.setPower(0);
-            launcher.setTargetPosition ((int)(CATAPULT_LAUNCH_POSITION));
+            launcher.setTargetPosition ((int)(CATAPULT_LAUNCH_POSITION * LAUNCHER_ENCODER_RESOLUTION));
             catapultLoading = false;
 
         }

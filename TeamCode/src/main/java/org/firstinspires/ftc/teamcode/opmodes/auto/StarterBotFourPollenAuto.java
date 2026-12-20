@@ -35,12 +35,12 @@ public class StarterBotFourPollenAuto extends OpMode {
     private DcMotorEx launcher = null;
     private CRServo windmillServo = null;
 
-    private CRServo leftIntakeServo = null;
-    private CRServo rightIntakeServo = null;
+//    private CRServo leftIntakeServo = null;
+//    private CRServo rightIntakeServo = null;
 
     private DcMotor intake = null;
-    public static int LAUNCHER_TARGET_VELOCITY = 1275; // Ticks / second
-    public static int LAUNCHER_MIN_VELOCITY = 1225;
+    public static int LAUNCHER_TARGET_VELOCITY = 1200; // Ticks / second
+    public static int LAUNCHER_MIN_VELOCITY = 1150;
 
     private State state = State.NOT_STARTED;
 
@@ -58,8 +58,8 @@ public class StarterBotFourPollenAuto extends OpMode {
         watchdog = new Watchdog(this);
         launcher = hardwareMap.get(DcMotorEx.class, "launcher");
         windmillServo = hardwareMap.get(CRServo.class, "windmill");
-        leftIntakeServo = hardwareMap.get(CRServo.class, "left_intake_servo");
-        rightIntakeServo = hardwareMap.get(CRServo.class, "right_intake_servo");
+//        leftIntakeServo = hardwareMap.get(CRServo.class, "left_intake_servo");
+//        rightIntakeServo = hardwareMap.get(CRServo.class, "right_intake_servo");
         intake = hardwareMap.get(DcMotor.class, "intake");
         launcher.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
@@ -98,8 +98,8 @@ public class StarterBotFourPollenAuto extends OpMode {
 
                     intakePower = 0.5;
                     intake.setPower(intakePower);
-                    leftIntakeServo.setPower(intakePower);
-                    rightIntakeServo.setPower(intakePower);
+//                    leftIntakeServo.setPower(intakePower);
+//                    rightIntakeServo.setPower(intakePower);
                 }
                 if (timer.seconds() > 5) {
                     launcher.setVelocity(0);
@@ -107,8 +107,8 @@ public class StarterBotFourPollenAuto extends OpMode {
 
                     intakePower = 0;
                     intake.setPower(0);
-                    leftIntakeServo.setPower(0);
-                    rightIntakeServo.setPower(0);
+//                    leftIntakeServo.setPower(0);
+//                    rightIntakeServo.setPower(0);
                     state = State.MOVING;
                 }
 

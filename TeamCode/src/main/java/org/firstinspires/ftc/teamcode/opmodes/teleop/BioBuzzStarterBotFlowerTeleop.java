@@ -107,6 +107,9 @@ public class BioBuzzStarterBotFlowerTeleop extends OpMode {
     // Create a variable to set to the intake.
     double intakePower;
 
+    public static double FLOWER_SERVO_UP = 0;
+    public static double FLOWER_SERVO_DOWN = 0.34;
+
     /*
      * Code to run ONCE when the driver hits INIT
      */
@@ -163,7 +166,7 @@ public class BioBuzzStarterBotFlowerTeleop extends OpMode {
 
         launcher.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(40, 0, 0, 12.5));
         // Set flower servo to its UP position
-        flowerServo.setPosition(0.15);
+        flowerServo.setPosition(FLOWER_SERVO_UP);
         /*
          * set Feeders to an initial value to initialize the servo controller
          */
@@ -212,7 +215,7 @@ public class BioBuzzStarterBotFlowerTeleop extends OpMode {
          * both motors work to rotate the robot. Combinations of these inputs can be used to create
          * more complex maneuvers.
          */
-        mecanumDrive(-gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x);
+        mecanumDrive(-gamepad2.left_stick_y, gamepad2.left_stick_x, gamepad2.right_stick_x);
         // Launcher presets
         if (gamepad1.y) {
             selectedLauncherTargetVelocity = 1050;
@@ -274,9 +277,9 @@ public class BioBuzzStarterBotFlowerTeleop extends OpMode {
             isDown = !isDown;
 
             if (isDown) {
-                flowerServo.setPosition(0.5); // DOWN
+                flowerServo.setPosition(FLOWER_SERVO_DOWN); // DOWN
             } else {
-                flowerServo.setPosition(0.15); // UP
+                flowerServo.setPosition(FLOWER_SERVO_UP); // UP
             }
         }
 

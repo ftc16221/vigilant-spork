@@ -32,12 +32,10 @@ import com.acmerobotics.dashboard.config.Config;
 import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Gamepad;
-import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 
 
 /*
@@ -128,7 +126,7 @@ public class BioBuzzCatapultTeleop extends OpMode {
         intake.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
         /*
-         * Here we set our launcher to the RUN_USING_ENCODER runmode.
+         * Here we set our launcher to the RUN_WITHOUT_ENCODER runmode.
          * If you notice that you have no control over the velocity of the motor, it just jumps
          * right to a number much higher than your set point, make sure that your encoders are plugged
          * into the port right beside the motor itself. And that the motors polarity is consistent
@@ -138,14 +136,9 @@ public class BioBuzzCatapultTeleop extends OpMode {
 
 //        launcher.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(40, 0, 0, 12.5));
 
-        /*
-         * set Feeders to an initial value to initialize the servo controller
-         */
+
         intake.setPower(0);
-        /*
-         * Much like our drivetrain motors, we set the right intake servo to reverse so that both
-         * servos work to pull elements into the intake.
-         */
+
         intake.setDirection(DcMotor.Direction.REVERSE);
 
         /*
@@ -268,7 +261,7 @@ public class BioBuzzCatapultTeleop extends OpMode {
 
 
     void launch(DcMotorEx launcher,Gamepad gamepad1) {
-        /* Here we load the catapult. Looking for the y button to be pressed,
+        /* Here we load the catapult. Looking for the x button to be pressed,
          * it runs to the load position (1R).
          */
         if (launcher.isBusy()) {

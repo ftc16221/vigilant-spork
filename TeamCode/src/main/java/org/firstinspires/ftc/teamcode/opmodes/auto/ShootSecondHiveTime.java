@@ -20,7 +20,6 @@
  *   SOFTWARE.
  */
 
-
 package org.firstinspires.ftc.teamcode.opmodes.auto;
 
 import static com.qualcomm.robotcore.hardware.DcMotor.ZeroPowerBehavior.BRAKE;
@@ -46,7 +45,6 @@ import org.firstinspires.ftc.teamcode.subassemblies.MecDriveBase;
 
 import java.util.List;
 
-
 /*
  * This file includes a teleop (driver-controlled) file for the goBILDA® StarterBot for the
  * 2026-2027 FIRST® Tech Challenge. It leverages a differential/Skid-Steer system for robot mobility,
@@ -63,7 +61,7 @@ import java.util.List;
  */
 @Config
 @Autonomous(name = "Shoot second hive (time, no odometry)", group = "StarterBot")
-//@Disabled
+// @Disabled
 public class ShootSecondHiveTime extends LinearOpMode {
     private FtcDashboard dash;
 
@@ -85,20 +83,27 @@ public class ShootSecondHiveTime extends LinearOpMode {
 
     /*
      * These two variables are used to control the velocity of the launcher motor.
-     * They are both in encoder ticks per second. The motors we use in the FIRST Tech Challenge
-     * have encoders with a resolution of 28 ticks per revolution. We can convert this to RPM
-     * by dividing the value by 28, to get to revolutions per second, before multiplying by 60
+     * They are both in encoder ticks per second. The motors we use in the FIRST
+     * Tech Challenge
+     * have encoders with a resolution of 28 ticks per revolution. We can convert
+     * this to RPM
+     * by dividing the value by 28, to get to revolutions per second, before
+     * multiplying by 60
      * to get revolutions per minute.
-     * We pass the target velocity variable to our motor to set the goal. We use the min velocity
-     * in the launch() function to only run the windmill servo when the motor is spinning fast
+     * We pass the target velocity variable to our motor to set the goal. We use the
+     * min velocity
+     * in the launch() function to only run the windmill servo when the motor is
+     * spinning fast
      * enough to make a successful throw.
      */
     public static int LAUNCHER_TARGET_VELOCITY = 1125; // Ticks / second
     public static int LAUNCHER_MIN_VELOCITY = 1050;
 
     /*
-     * These two variables store the power we need to apply to the motors. In other cases, we may
-     * choose to declare these variables inside the arcadeDrive() function, instead we declare them
+     * These two variables store the power we need to apply to the motors. In other
+     * cases, we may
+     * choose to declare these variables inside the arcadeDrive() function, instead
+     * we declare them
      * here so that we can access them in our main loop for telemetry.
      */
     double leftFrontPower;
@@ -118,7 +123,8 @@ public class ShootSecondHiveTime extends LinearOpMode {
         // INIT
         dash = FtcDashboard.getInstance();
         /*
-         * Initialize the hardware variables. Note that the strings used here as parameters
+         * Initialize the hardware variables. Note that the strings used here as
+         * parameters
          * to 'get' must correspond to the names assigned during the robot configuration
          * step.
          */
@@ -137,15 +143,19 @@ public class ShootSecondHiveTime extends LinearOpMode {
 
         /*
          * To drive forward, most robots need the motor on one side to be reversed,
-         * because the axles point in opposite directions. Pushing the left stick forward
-         * MUST make robot go forward. So adjust these two lines based on your first test drive.
+         * because the axles point in opposite directions. Pushing the left stick
+         * forward
+         * MUST make robot go forward. So adjust these two lines based on your first
+         * test drive.
          * Note: The settings here assume direct drive on left and right wheels. Gear
          * Reduction or 90 Deg drives may require direction flips
          */
 
         /*
-         * Setting zeroPowerBehavior to BRAKE enables a "brake mode". This causes the motor to
-         * slow down much faster when it is coasting. This creates a much more controllable
+         * Setting zeroPowerBehavior to BRAKE enables a "brake mode". This causes the
+         * motor to
+         * slow down much faster when it is coasting. This creates a much more
+         * controllable
          * drivetrain. As the robot stops much quicker.
          */
         driveBase.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
@@ -153,9 +163,12 @@ public class ShootSecondHiveTime extends LinearOpMode {
 
         /*
          * Here we set our launcher to the RUN_USING_ENCODER runmode.
-         * If you notice that you have no control over the velocity of the motor, it just jumps
-         * right to a number much higher than your set point, make sure that your encoders are plugged
-         * into the port right beside the motor itself. And that the motors polarity is consistent
+         * If you notice that you have no control over the velocity of the motor, it
+         * just jumps
+         * right to a number much higher than your set point, make sure that your
+         * encoders are plugged
+         * into the port right beside the motor itself. And that the motors polarity is
+         * consistent
          * through any wiring.
          */
         launcher.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
@@ -169,7 +182,8 @@ public class ShootSecondHiveTime extends LinearOpMode {
         windmillServo.setPower(0);
 
         /*
-         * Much like our drivetrain motors, we set the right intake servo to reverse so that both
+         * Much like our drivetrain motors, we set the right intake servo to reverse so
+         * that both
          * servos work to pull elements into the intake.
          */
         rightIntakeServo.setDirection(DcMotorSimple.Direction.FORWARD);
@@ -179,7 +193,6 @@ public class ShootSecondHiveTime extends LinearOpMode {
          * Tell the driver that initialization is complete.
          */
         telemetry.addData("Status", "Initialized");
-
 
         waitForStart();
 
@@ -194,8 +207,7 @@ public class ShootSecondHiveTime extends LinearOpMode {
 
                 limelight.update();
 
-                List<LLResultTypes.FiducialResult> filteredTags =
-                        limelight.getFilteredTags(Global.alliance);
+                List<LLResultTypes.FiducialResult> filteredTags = limelight.getFilteredTags(Global.alliance);
 
                 if (!filteredTags.isEmpty()) {
                     tagDetected = true;
@@ -226,9 +238,10 @@ public class ShootSecondHiveTime extends LinearOpMode {
         }
     }
 
-    void mecanumDrive(double forward, double strafe, double rotate){
+    void mecanumDrive(double forward, double strafe, double rotate) {
 
-        /* the denominator is the largest motor power (absolute value) or 1
+        /*
+         * the denominator is the largest motor power (absolute value) or 1
          * This ensures all the powers maintain the same ratio,
          * but only if at least one is out of the range [-1, 1]
          */

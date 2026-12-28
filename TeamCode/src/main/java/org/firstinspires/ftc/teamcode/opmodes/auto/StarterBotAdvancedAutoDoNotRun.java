@@ -27,7 +27,7 @@ public class StarterBotAdvancedAutoDoNotRun extends OpMode {
 
     public static Pose STARTING_POSE = new Pose(0, 0, 0);
     public static Pose POSE_1 = new Pose(-75, -90, 90);
-     public static Pose POSE_1_1 = new Pose(-75, -100, 90);
+    public static Pose POSE_1_1 = new Pose(-75, -100, 90);
     public static Pose POSE_2 = new Pose(-201, -100, 180);
     public static Pose POSE_3 = new Pose(-236, 0, 180);
     public static Pose POSE_4 = new Pose(-276, -0, 180);
@@ -79,8 +79,8 @@ public class StarterBotAdvancedAutoDoNotRun extends OpMode {
         navigator.setTargetPose(STARTING_POSE);
         flowerServo.setPosition(0);
 
-
     }
+
     @Override
     public void start() {
         navigator.start();
@@ -90,8 +90,6 @@ public class StarterBotAdvancedAutoDoNotRun extends OpMode {
 
     @Override
     public void loop() {
-
-
 
         switch (state) {
             case NOT_STARTED:
@@ -119,13 +117,12 @@ public class StarterBotAdvancedAutoDoNotRun extends OpMode {
                     state = State.MOVING1;
                 }
 
-                //telemetry.addData("Flywheel Speed (TPS)", launcher.getVelocity());
+                // telemetry.addData("Flywheel Speed (TPS)", launcher.getVelocity());
                 break;
             case MOVING1:
                 if (!path1.isComplete()) {
                     path1.execute(navigator);
-                }
-                else {
+                } else {
                     state = State.FLOWER;
                 }
                 break;
@@ -136,8 +133,7 @@ public class StarterBotAdvancedAutoDoNotRun extends OpMode {
                 rightIntakeServo.setPower(intakePower);
                 if (!path1_1.isComplete()) {
                     path1_1.execute(navigator);
-                }
-                else {
+                } else {
                     state = State.FLOWER2;
                     timer.reset();
                 }
@@ -148,9 +144,8 @@ public class StarterBotAdvancedAutoDoNotRun extends OpMode {
                     intake.setPower(0);
                     rightIntakeServo.setPower(0);
                     if (!path1_2.isComplete()) {
-                    path1_2.execute(navigator);
-                    }
-                    else {
+                        path1_2.execute(navigator);
+                    } else {
                         state = State.FLOWER2;
                         timer.reset();
                     }
@@ -159,10 +154,9 @@ public class StarterBotAdvancedAutoDoNotRun extends OpMode {
             case MOVING2:
                 if (!path2.isComplete()) {
                     path2.execute(navigator);
-                }
-                else {
+                } else {
                     state = State.LAUNCHING2;
-                    
+
                 }
                 break;
             case LAUNCHING2:
@@ -187,7 +181,7 @@ public class StarterBotAdvancedAutoDoNotRun extends OpMode {
                     state = State.DONE;
                 }
 
-                //telemetry.addData("Flywheel Speed (TPS)", launcher.getVelocity());
+                // telemetry.addData("Flywheel Speed (TPS)", launcher.getVelocity());
                 break;
             case DONE:
                 requestOpModeStop();
@@ -212,7 +206,5 @@ public class StarterBotAdvancedAutoDoNotRun extends OpMode {
     private enum State {
         NOT_STARTED, LAUNCHING, MOVING1, FLOWER, FLOWER2, MOVING2, LAUNCHING2, DONE
     }
-
-
 
 }

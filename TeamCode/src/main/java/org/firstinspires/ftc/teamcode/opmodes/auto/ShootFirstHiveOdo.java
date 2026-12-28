@@ -45,7 +45,6 @@ import org.firstinspires.ftc.teamcode.subassemblies.autonomous.localizers.Pinpoi
 import org.firstinspires.ftc.teamcode.util.Path;
 import org.firstinspires.ftc.teamcode.util.Pose;
 
-
 /*
  * This file includes an autonomous (driver-controlled) file for the goBILDA® StarterBot for the
  * 2026-2027 FIRST® Tech Challenge. It leverages a differential/Skid-Steer system for robot mobility,
@@ -62,7 +61,7 @@ import org.firstinspires.ftc.teamcode.util.Pose;
  */
 @Config
 @Autonomous(name = "Shoot first hive (w/ odometry)", group = "StarterBot")
-//@Disabled
+// @Disabled
 public class ShootFirstHiveOdo extends OpMode {
 
     private FtcDashboard dash;
@@ -93,20 +92,27 @@ public class ShootFirstHiveOdo extends OpMode {
 
     /*
      * These two variables are used to control the velocity of the launcher motor.
-     * They are both in encoder ticks per second. The motors we use in the FIRST Tech Challenge
-     * have encoders with a resolution of 28 ticks per revolution. We can convert this to RPM
-     * by dividing the value by 28, to get to revolutions per second, before multiplying by 60
+     * They are both in encoder ticks per second. The motors we use in the FIRST
+     * Tech Challenge
+     * have encoders with a resolution of 28 ticks per revolution. We can convert
+     * this to RPM
+     * by dividing the value by 28, to get to revolutions per second, before
+     * multiplying by 60
      * to get revolutions per minute.
-     * We pass the target velocity variable to our motor to set the goal. We use the min velocity
-     * in the launch() function to only run the windmill servo when the motor is spinning fast
+     * We pass the target velocity variable to our motor to set the goal. We use the
+     * min velocity
+     * in the launch() function to only run the windmill servo when the motor is
+     * spinning fast
      * enough to make a successful throw.
      */
     public static int LAUNCHER_TARGET_VELOCITY = 1125; // Ticks / second
     public static int LAUNCHER_MIN_VELOCITY = 1050;
 
     /*
-     * These two variables store the power we need to apply to the motors. In other cases, we may
-     * choose to declare these variables inside the arcadeDrive() function, instead we declare them
+     * These two variables store the power we need to apply to the motors. In other
+     * cases, we may
+     * choose to declare these variables inside the arcadeDrive() function, instead
+     * we declare them
      * here so that we can access them in our main loop for telemetry.
      */
 
@@ -132,15 +138,15 @@ public class ShootFirstHiveOdo extends OpMode {
         dash = FtcDashboard.getInstance();
 
         /*
-         * Initialize the hardware variables. Note that the strings used here as parameters
+         * Initialize the hardware variables. Note that the strings used here as
+         * parameters
          * to 'get' must correspond to the names assigned during the robot configuration
          * step.
          */
 
         pinpointOdo = new PinpointOdo(this, STARTING_POSE);
 
-        LocalizationManager localizationManager =
-                new LocalizationManager(this, pinpointOdo);
+        LocalizationManager localizationManager = new LocalizationManager(this, pinpointOdo);
 
         navigator = new Navigator(this, localizationManager);
         watchdog = new Watchdog(this);
@@ -153,17 +159,19 @@ public class ShootFirstHiveOdo extends OpMode {
 
         /*
          * Here we set our launcher to the RUN_USING_ENCODER runmode.
-         * If you notice that you have no control over the velocity of the motor, it just jumps
-         * right to a number much higher than your set point, make sure that your encoders are plugged
-         * into the port right beside the motor itself. And that the motors polarity is consistent
+         * If you notice that you have no control over the velocity of the motor, it
+         * just jumps
+         * right to a number much higher than your set point, make sure that your
+         * encoders are plugged
+         * into the port right beside the motor itself. And that the motors polarity is
+         * consistent
          * through any wiring.
          */
         launcher.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
         launcher.setPIDFCoefficients(
                 DcMotor.RunMode.RUN_USING_ENCODER,
-                new PIDFCoefficients(40, 0, 0, 12.5)
-        );
+                new PIDFCoefficients(40, 0, 0, 12.5));
 
         /*
          * set Feeders to an initial value to initialize the servo controller
@@ -172,7 +180,8 @@ public class ShootFirstHiveOdo extends OpMode {
         windmillServo.setPower(0);
 
         /*
-         * Much like our drivetrain motors, we set the right intake servo to reverse so that both
+         * Much like our drivetrain motors, we set the right intake servo to reverse so
+         * that both
          * servos work to pull elements into the intake.
          */
         rightIntakeServo.setDirection(DcMotorSimple.Direction.FORWARD);

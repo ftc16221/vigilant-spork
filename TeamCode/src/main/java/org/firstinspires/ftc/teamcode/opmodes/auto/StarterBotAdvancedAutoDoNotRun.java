@@ -21,9 +21,9 @@ import org.firstinspires.ftc.teamcode.util.Global;
 import org.firstinspires.ftc.teamcode.util.Path;
 import org.firstinspires.ftc.teamcode.util.Pose;
 
-@Autonomous(name = "BioBuzz Starterbot Advanced Auto", group = "StarterBot")
+@Autonomous(name = "DO NOT RUN", group = "StarterBot")
 @Config
-public class StarterBotAdvancedAuto extends OpMode {
+public class StarterBotAdvancedAutoDoNotRun extends OpMode {
 
     public static Pose STARTING_POSE = new Pose(0, 0, 0);
     public static Pose POSE_1 = new Pose(-75, -90, 90);

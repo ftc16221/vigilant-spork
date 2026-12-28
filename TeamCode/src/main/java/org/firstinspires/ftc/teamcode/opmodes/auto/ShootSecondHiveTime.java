@@ -62,9 +62,9 @@ import java.util.List;
  * we will also need to adjust the "PIDF" coefficients with some that are a better fit for our application.
  */
 @Config
-@Autonomous(name = "BioBuzz StarterBot Auto 2", group = "StarterBot")
+@Autonomous(name = "Shoot second hive (time, no odometry)", group = "StarterBot")
 //@Disabled
-public class BioBuzzStarterBotAuto2 extends LinearOpMode {
+public class ShootSecondHiveTime extends LinearOpMode {
     private FtcDashboard dash;
 
     private boolean leftTriggerWasPressed = false;

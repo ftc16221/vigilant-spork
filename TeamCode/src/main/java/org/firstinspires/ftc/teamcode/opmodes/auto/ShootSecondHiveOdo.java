@@ -70,9 +70,9 @@ import java.util.List;
  * we will also need to adjust the "PIDF" coefficients with some that are a better fit for our application.
  */
 @Config
-@Autonomous(name = "BioBuzz StarterBot Auto 2 Odo", group = "StarterBot")
+@Autonomous(name = "Shoot second hive (w/ odometry)", group = "StarterBot")
 //@Disabled
-public class BioBuzzStarterBotAuto2Odo extends OpMode {
+public class ShootSecondHiveOdo extends OpMode {
 
     private FtcDashboard dash;
 

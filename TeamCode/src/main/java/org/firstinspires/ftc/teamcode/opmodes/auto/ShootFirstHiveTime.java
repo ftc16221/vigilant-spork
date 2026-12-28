@@ -1,4 +1,3 @@
-
 /*   MIT License
  *   Copyright (c) [2026] [Base 10 Assets, LLC]
  *
@@ -8,10 +7,10 @@
  *   to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
  *   copies of the Software, and to permit persons to whom the Software is
  *   furnished to do so, subject to the following conditions:
- *
+
  *   The above copyright notice and this permission notice shall be included in all
  *   copies or substantial portions of the Software.
- *
+
  *   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
  *   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
  *   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -21,6 +20,7 @@
  *   SOFTWARE.
  */
 
+
 package org.firstinspires.ftc.teamcode.opmodes.auto;
 
 import static com.qualcomm.robotcore.hardware.DcMotor.ZeroPowerBehavior.BRAKE;
@@ -29,7 +29,7 @@ import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.config.Config;
 import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
-import com.qualcomm.robotcore.eventloop.opmode.OpMode;
+import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
@@ -38,16 +38,11 @@ import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
-import org.firstinspires.ftc.teamcode.subassemblies.Watchdog;
-import org.firstinspires.ftc.teamcode.subassemblies.autonomous.LocalizationManager;
-import org.firstinspires.ftc.teamcode.subassemblies.autonomous.Navigator;
-import org.firstinspires.ftc.teamcode.subassemblies.autonomous.localizers.PinpointOdo;
-import org.firstinspires.ftc.teamcode.util.Path;
-import org.firstinspires.ftc.teamcode.util.Pose;
+import org.firstinspires.ftc.teamcode.subassemblies.MecDriveBase;
 
 
 /*
- * This file includes an autonomous (driver-controlled) file for the goBILDA® StarterBot for the
+ * This file includes a teleop (driver-controlled) file for the goBILDA® StarterBot for the
  * 2026-2027 FIRST® Tech Challenge. It leverages a differential/Skid-Steer system for robot mobility,
  * one motor driving an intake roller, two servos which pull elements out of corners, and a high-speed
  * launcher motor.
@@ -55,41 +50,32 @@ import org.firstinspires.ftc.teamcode.util.Pose;
  * Likely the most niche concept we'll use in this example is closed-loop motor velocity control.
  * This control method reads the current speed as reported by the motor's encoder and applies a varying
  * amount of power to reach, and then hold a target velocity. The FTC SDK calls this control method
- * "RUN_USING_ENCODER". This contrasts to the default "RUN_WITHOUT_ENCODER" where you control the
- * power applied to the motor directly.
+ * "RUN_USING_ENCODER". This contrasts to the default "RUN_WITHOUT_ENCODER" where you control the power
+ * applied to the motor directly.
  * Since the dynamics of a launcher wheel system varies greatly from those of most other FTC mechanisms,
  * we will also need to adjust the "PIDF" coefficients with some that are a better fit for our application.
  */
 @Config
-@Autonomous(name = "BioBuzz StarterBot Auto Odo Home", group = "StarterBot")
+@Autonomous(name = "Shoot first hive (time, no odometry)", group = "StarterBot")
 //@Disabled
-public class BioBuzzStarterBotAutoOdoHome extends OpMode {
-
+public class ShootFirstHiveTime extends LinearOpMode {
     private FtcDashboard dash;
 
+    private boolean leftTriggerWasPressed = false;
+    private boolean isRunning = false;
     // Declare OpMode members.
+    private DcMotor leftFrontDrive = null;
+    private DcMotor rightFrontDrive = null;
+    private DcMotor leftBackDrive = null;
+    private DcMotor rightBackDrive = null;
     private DcMotorEx launcher = null;
     private DcMotor intake = null;
     private Servo flowerServo = null;
     private CRServo rightIntakeServo = null;
     private CRServo windmillServo = null;
-
-    // Odometry and navigation
-    private PinpointOdo pinpointOdo;
-    private Navigator navigator;
-    private Watchdog watchdog;
-
-    // Original movement timers retained for reference.
-    // Movement is now controlled by odometry waypoints instead.
     public static int firstTimer = 1600;
     public static int secondTimer = 2900;
     public static int thirdTimer = 800;
-
-    // Odometry starting position and movement waypoints.
-    public static Pose STARTING_POSE = new Pose(0, 0, 0);
-    public static Pose POSE_1 = new Pose(0, -95, 0);
-    public static Pose POSE_2 = new Pose(-210, -95, 0);
-    public static Pose POSE_3 = new Pose(-210, -125, 0);
 
     /*
      * These two variables are used to control the velocity of the launcher motor.
@@ -109,47 +95,54 @@ public class BioBuzzStarterBotAutoOdoHome extends OpMode {
      * choose to declare these variables inside the arcadeDrive() function, instead we declare them
      * here so that we can access them in our main loop for telemetry.
      */
+    double leftFrontPower;
+    double rightFrontPower;
+    double leftBackPower;
+    double rightBackPower;
 
     // Create a variable to set to the intake.
     double intakePower;
 
-    // State machine
-    private State state = State.NOT_STARTED;
-
-    private ElapsedTime launchTimer = new ElapsedTime();
-
-    private boolean launching = false;
-
-    private Path path1;
-
     /*
      * Code to run ONCE when the driver hits INIT
      */
-    @Override
-    public void init() {
+
+    public void runOpMode() {
 
         // INIT
         dash = FtcDashboard.getInstance();
-
         /*
          * Initialize the hardware variables. Note that the strings used here as parameters
          * to 'get' must correspond to the names assigned during the robot configuration
          * step.
          */
+        MecDriveBase driveBase = new MecDriveBase(this);
 
-        pinpointOdo = new PinpointOdo(this, STARTING_POSE);
-
-        LocalizationManager localizationManager =
-                new LocalizationManager(this, pinpointOdo);
-
-        navigator = new Navigator(this, localizationManager);
-        watchdog = new Watchdog(this);
-
+        leftFrontDrive = driveBase.leftFront;
+        rightFrontDrive = driveBase.rightFront;
+        leftBackDrive = driveBase.leftBack;
+        rightBackDrive = driveBase.rightBack;
         intake = hardwareMap.get(DcMotor.class, "intake");
         launcher = hardwareMap.get(DcMotorEx.class, "launcher");
         windmillServo = hardwareMap.get(CRServo.class, "windmill");
         flowerServo = hardwareMap.get(Servo.class, "flower_servo");
         rightIntakeServo = hardwareMap.get(CRServo.class, "right_intake_servo");
+
+        /*
+         * To drive forward, most robots need the motor on one side to be reversed,
+         * because the axles point in opposite directions. Pushing the left stick forward
+         * MUST make robot go forward. So adjust these two lines based on your first test drive.
+         * Note: The settings here assume direct drive on left and right wheels. Gear
+         * Reduction or 90 Deg drives may require direction flips
+         */
+
+        /*
+         * Setting zeroPowerBehavior to BRAKE enables a "brake mode". This causes the motor to
+         * slow down much faster when it is coasting. This creates a much more controllable
+         * drivetrain. As the robot stops much quicker.
+         */
+        driveBase.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        intake.setZeroPowerBehavior(BRAKE);
 
         /*
          * Here we set our launcher to the RUN_USING_ENCODER runmode.
@@ -160,10 +153,7 @@ public class BioBuzzStarterBotAutoOdoHome extends OpMode {
          */
         launcher.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
-        launcher.setPIDFCoefficients(
-                DcMotor.RunMode.RUN_USING_ENCODER,
-                new PIDFCoefficients(40, 0, 0, 12.5)
-        );
+        launcher.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(40, 0, 0, 12.5));
 
         /*
          * set Feeders to an initial value to initialize the servo controller
@@ -178,126 +168,92 @@ public class BioBuzzStarterBotAutoOdoHome extends OpMode {
         rightIntakeServo.setDirection(DcMotorSimple.Direction.FORWARD);
         windmillServo.setDirection(DcMotorSimple.Direction.FORWARD);
 
-        intake.setZeroPowerBehavior(BRAKE);
-
         /*
          * Tell the driver that initialization is complete.
          */
         telemetry.addData("Status", "Initialized");
 
-        // Create the odometry path.
-        path1 = new Path(POSE_1, POSE_2, POSE_3);
 
-        navigator.setTargetPose(STARTING_POSE);
+        waitForStart();
+
+        if (opModeIsActive()) {
+
+
+            // go left
+            // at time = 1000, it went 67 cm
+            launch();
+            mecanumDrive(0, 0.5, 0);
+            sleep(firstTimer);
+            mecanumDrive(-0.5, 0, 0);
+            sleep(secondTimer);
+            mecanumDrive(0, 0.5, 0);
+            sleep(thirdTimer);
+            mecanumDrive(0, 0, 0);
+            /*launch();
+            mecanumDrive(0, -0.5, 0);
+            sleep(1940);
+            mecanumDrive(0, 0, 0);*/
+
+
+
+
+        }
     }
 
-    @Override
-    public void start() {
+    void mecanumDrive(double forward, double strafe, double rotate){
 
-        navigator.start();
-        navigator.enableMovement();
+        /* the denominator is the largest motor power (absolute value) or 1
+         * This ensures all the powers maintain the same ratio,
+         * but only if at least one is out of the range [-1, 1]
+         */
+        double denominator = Math.max(Math.abs(forward) + Math.abs(strafe) + Math.abs(rotate), 1);
 
-        state = State.LAUNCHING;
-        launchTimer.reset();
+        leftFrontPower = (forward + strafe + rotate) / denominator;
+        rightFrontPower = (forward - strafe - rotate) / denominator;
+        leftBackPower = (forward - strafe + rotate) / denominator;
+        rightBackPower = (forward + strafe - rotate) / denominator;
+
+        leftFrontDrive.setPower(leftFrontPower);
+        rightFrontDrive.setPower(rightFrontPower);
+        leftBackDrive.setPower(leftBackPower);
+        rightBackDrive.setPower(rightBackPower);
+
     }
 
-    @Override
-    public void loop() {
+    ElapsedTime launchTimer = new ElapsedTime();
+    boolean launching = false;
 
-        switch (state) {
+    void launch() {
+        ElapsedTime timer = new ElapsedTime();
 
-            case NOT_STARTED:
-                break;
+        // Start launcher
+        launcher.setVelocity(LAUNCHER_TARGET_VELOCITY);
 
-            case LAUNCHING:
+        // Run for 25 seconds
+        while (opModeIsActive() && timer.seconds() < 10) {
 
-                // Start launcher
-                if (!launching) {
-                    launcher.setVelocity(LAUNCHER_TARGET_VELOCITY);
-                    launching = true;
-                    launchTimer.reset();
-                }
+            // Wait for launcher to reach minimum velocity
+            if (launcher.getVelocity() > LAUNCHER_MIN_VELOCITY) {
+                windmillServo.setPower(1);
 
-                // Wait for launcher to reach minimum velocity
-                if (launcher.getVelocity() > LAUNCHER_MIN_VELOCITY) {
-
-                    windmillServo.setPower(1);
-
-                    intakePower = 0.5;
-                    intake.setPower(intakePower);
-                    rightIntakeServo.setPower(intakePower);
-                }
-
-                telemetry.addData("Flywheel Speed (TPS)", launcher.getVelocity());
-
-                TelemetryPacket packet = new TelemetryPacket();
-                packet.put("Flywheel Speed (TPS)", launcher.getVelocity());
-                dash.sendTelemetryPacket(packet);
-
-                // 10 seconds reached — shut everything off
-                if (launchTimer.seconds() >= 10) {
-
-                    stopLauncher();
-
-                    state = State.MOVING;
-                }
-
-                break;
-
-            case MOVING:
-
-                // Follow the odometry path.
-                if (!path1.isComplete()) {
-                    path1.execute(navigator);
-                } else {
-                    state = State.DONE;
-                }
-
-                break;
-
-            case DONE:
-
-                stopLauncher();
-                requestOpModeStop();
-
-                break;
+                intakePower = 0.5;
+                intake.setPower(intakePower);
+                rightIntakeServo.setPower(intakePower);
+            }
+            telemetry.addData("Flywheel Speed (TPS)", launcher.getVelocity());
+            TelemetryPacket packet = new TelemetryPacket();
+            packet.put("Flywheel Speed (TPS)", launcher.getVelocity());
+            dash.sendTelemetryPacket(packet);
+            // Small pause so the loop doesn't run unnecessarily fast
+            idle();
         }
 
-        // Update navigation and watchdog.
-        navigator.update();
-        watchdog.update();
-        navigator.runTelemetry();
-
-        telemetry.addData("State", state);
-        telemetry.addData("Navigator isAtTarget", navigator.isAtTarget());
-        telemetry.addData("Path is complete", path1.isComplete());
-        telemetry.addData("Current position", navigator.getCurrentPose().toString());
-
-        if (navigator.getTargetPose() != null) {
-            telemetry.addData("Target position", navigator.getTargetPose().toString());
-        } else {
-            telemetry.addData("Target position", null);
-        }
-
-    }
-
-    /*
-     * Stop launcher and intake mechanisms.
-     */
-    private void stopLauncher() {
-
+        // 25 seconds reached — shut everything off
         launcher.setVelocity(0);
         windmillServo.setPower(0);
 
         intakePower = 0;
         intake.setPower(0);
         rightIntakeServo.setPower(0);
-    }
-
-    private enum State {
-        NOT_STARTED,
-        LAUNCHING,
-        MOVING,
-        DONE
     }
 }

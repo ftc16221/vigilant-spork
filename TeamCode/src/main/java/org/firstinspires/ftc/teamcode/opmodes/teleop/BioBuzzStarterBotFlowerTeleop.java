@@ -77,6 +77,7 @@ public class BioBuzzStarterBotFlowerTeleop extends OpMode {
     private Servo flowerServo = null;
     private CRServo rightIntakeServo = null;
     private CRServo windmillServo = null;
+    public static double flowerLowerHeight = 0.5;
 
     /*
      * These two variables are used to control the velocity of the launcher motor.
@@ -88,11 +89,11 @@ public class BioBuzzStarterBotFlowerTeleop extends OpMode {
      * in the launch() function to only run the windmill servo when the motor is spinning fast
      * enough to make a successful throw.
      */
-    public static int A_LAUNCHER_TARGET_VELOCITY = 1050; // Ticks / second
+    public static int A_LAUNCHER_TARGET_VELOCITY = 1075; // Ticks / second
     public static int A_LAUNCHER_MIN_VELOCITY = 1000;
-    public static int B_LAUNCHER_TARGET_VELOCITY = 1150;
-    public static int B_LAUNCHER_MIN_VELOCITY = 1100;
-    public static int C_LAUNCHER_TARGET_VELOCITY = 1250;
+    public static int B_LAUNCHER_TARGET_VELOCITY = 1125;
+    public static int B_LAUNCHER_MIN_VELOCITY = 1050;
+    public static int C_LAUNCHER_TARGET_VELOCITY = 1275;
     public static int C_LAUNCHER_MIN_VELOCITY = 1200;
     /*
      * These two variables store the power we need to apply to the motors. In other cases, we may
@@ -218,18 +219,18 @@ public class BioBuzzStarterBotFlowerTeleop extends OpMode {
         mecanumDrive(-gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x);
         // Launcher presets
         if (gamepad2.y) {
-            selectedLauncherTargetVelocity = 1050;
-            selectedLauncherMinVelocity = 1000;
+            selectedLauncherTargetVelocity = A_LAUNCHER_TARGET_VELOCITY;
+            selectedLauncherMinVelocity = A_LAUNCHER_MIN_VELOCITY;
         }
 
         if (gamepad2.b) {
-            selectedLauncherTargetVelocity = 1150;
-            selectedLauncherMinVelocity = 1100;
+            selectedLauncherTargetVelocity = B_LAUNCHER_TARGET_VELOCITY;
+            selectedLauncherMinVelocity = B_LAUNCHER_MIN_VELOCITY;
         }
 
         if (gamepad2.a) {
-            selectedLauncherTargetVelocity = 1250;
-            selectedLauncherMinVelocity = 1200;
+            selectedLauncherTargetVelocity = C_LAUNCHER_TARGET_VELOCITY;
+            selectedLauncherMinVelocity = C_LAUNCHER_MIN_VELOCITY;
         }
 
         // D-pad fine adjustments
@@ -261,12 +262,7 @@ public class BioBuzzStarterBotFlowerTeleop extends OpMode {
             isRunning = !isRunning;
 
         }
-        if (isRunning) {
-            intakePower = 1;
-        }
-        else {
-            intakePower = 0;
-        }
+        intakePower = isRunning ? 1 : 0;
 
 
         leftTriggerWasPressedOn2 = gamepad2.left_bumper;
@@ -368,7 +364,7 @@ public class BioBuzzStarterBotFlowerTeleop extends OpMode {
                 launcher.getVelocity() > selectedLauncherMinVelocity) {
 
             windmillPower = 1;
-            intakePower += 0.5;
+            intakePower = 1;
         }
 
         windmillServo.setPower(windmillPower);

@@ -20,7 +20,6 @@
  *   SOFTWARE.
  */
 
-
 package org.firstinspires.ftc.teamcode.opmodes.auto;
 
 import static com.qualcomm.robotcore.hardware.DcMotor.ZeroPowerBehavior.BRAKE;
@@ -35,10 +34,10 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
+import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.subassemblies.MecDriveBase;
-
 
 /*
  * This file includes a teleop (driver-controlled) file for the goBILDA® StarterBot for the
@@ -55,9 +54,9 @@ import org.firstinspires.ftc.teamcode.subassemblies.MecDriveBase;
  * we will also need to adjust the "PIDF" coefficients with some that are a better fit for our application.
  */
 @Config
-@Autonomous(name = "BioBuzz StarterBot GoHome Auto", group = "StarterBot")
-//@Disabled
-public class BioBuzzStarterBotGoHomeAuto extends LinearOpMode {
+@Autonomous(name = "Shoot first hive (time, no odometry)", group = "StarterBot")
+// @Disabled
+public class ShootFirstHiveTime extends LinearOpMode {
     private FtcDashboard dash;
 
     private boolean leftTriggerWasPressed = false;
@@ -69,7 +68,7 @@ public class BioBuzzStarterBotGoHomeAuto extends LinearOpMode {
     private DcMotor rightBackDrive = null;
     private DcMotorEx launcher = null;
     private DcMotor intake = null;
-//    private CRServo leftIntakeServo = null;
+   private Servo flowerServo = null;
 //    private CRServo rightIntakeServo = null;
     private CRServo windmillServo = null;
     public int firstTimer = 1540;
@@ -78,20 +77,27 @@ public class BioBuzzStarterBotGoHomeAuto extends LinearOpMode {
 
     /*
      * These two variables are used to control the velocity of the launcher motor.
-     * They are both in encoder ticks per second. The motors we use in the FIRST Tech Challenge
-     * have encoders with a resolution of 28 ticks per revolution. We can convert this to RPM
-     * by dividing the value by 28, to get to revolutions per second, before multiplying by 60
+     * They are both in encoder ticks per second. The motors we use in the FIRST
+     * Tech Challenge
+     * have encoders with a resolution of 28 ticks per revolution. We can convert
+     * this to RPM
+     * by dividing the value by 28, to get to revolutions per second, before
+     * multiplying by 60
      * to get revolutions per minute.
-     * We pass the target velocity variable to our motor to set the goal. We use the min velocity
-     * in the launch() function to only run the windmill servo when the motor is spinning fast
+     * We pass the target velocity variable to our motor to set the goal. We use the
+     * min velocity
+     * in the launch() function to only run the windmill servo when the motor is
+     * spinning fast
      * enough to make a successful throw.
      */
-    public static int LAUNCHER_TARGET_VELOCITY = 1000; // Ticks / second
+    public static int LAUNCHER_TARGET_VELOCITY = 1125; // Ticks / second
     public static int LAUNCHER_MIN_VELOCITY = 1050;
 
     /*
-     * These two variables store the power we need to apply to the motors. In other cases, we may
-     * choose to declare these variables inside the arcadeDrive() function, instead we declare them
+     * These two variables store the power we need to apply to the motors. In other
+     * cases, we may
+     * choose to declare these variables inside the arcadeDrive() function, instead
+     * we declare them
      * here so that we can access them in our main loop for telemetry.
      */
     double leftFrontPower;
@@ -111,7 +117,8 @@ public class BioBuzzStarterBotGoHomeAuto extends LinearOpMode {
         // INIT
         dash = FtcDashboard.getInstance();
         /*
-         * Initialize the hardware variables. Note that the strings used here as parameters
+         * Initialize the hardware variables. Note that the strings used here as
+         * parameters
          * to 'get' must correspond to the names assigned during the robot configuration
          * step.
          */
@@ -124,20 +131,24 @@ public class BioBuzzStarterBotGoHomeAuto extends LinearOpMode {
         intake = hardwareMap.get(DcMotor.class, "intake");
         launcher = hardwareMap.get(DcMotorEx.class, "launcher");
         windmillServo = hardwareMap.get(CRServo.class, "windmill");
-//        leftIntakeServo = hardwareMap.get(CRServo.class, "left_intake_servo");
+       flowerServo = hardwareMap.get(Servo.class, "flower_servo");
 //        rightIntakeServo = hardwareMap.get(CRServo.class, "right_intake_servo");
 
         /*
          * To drive forward, most robots need the motor on one side to be reversed,
-         * because the axles point in opposite directions. Pushing the left stick forward
-         * MUST make robot go forward. So adjust these two lines based on your first test drive.
+         * because the axles point in opposite directions. Pushing the left stick
+         * forward
+         * MUST make robot go forward. So adjust these two lines based on your first
+         * test drive.
          * Note: The settings here assume direct drive on left and right wheels. Gear
          * Reduction or 90 Deg drives may require direction flips
          */
 
         /*
-         * Setting zeroPowerBehavior to BRAKE enables a "brake mode". This causes the motor to
-         * slow down much faster when it is coasting. This creates a much more controllable
+         * Setting zeroPowerBehavior to BRAKE enables a "brake mode". This causes the
+         * motor to
+         * slow down much faster when it is coasting. This creates a much more
+         * controllable
          * drivetrain. As the robot stops much quicker.
          */
         driveBase.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
@@ -145,9 +156,12 @@ public class BioBuzzStarterBotGoHomeAuto extends LinearOpMode {
 
         /*
          * Here we set our launcher to the RUN_USING_ENCODER runmode.
-         * If you notice that you have no control over the velocity of the motor, it just jumps
-         * right to a number much higher than your set point, make sure that your encoders are plugged
-         * into the port right beside the motor itself. And that the motors polarity is consistent
+         * If you notice that you have no control over the velocity of the motor, it
+         * just jumps
+         * right to a number much higher than your set point, make sure that your
+         * encoders are plugged
+         * into the port right beside the motor itself. And that the motors polarity is
+         * consistent
          * through any wiring.
          */
         launcher.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
@@ -162,7 +176,8 @@ public class BioBuzzStarterBotGoHomeAuto extends LinearOpMode {
         windmillServo.setPower(0);
 
         /*
-         * Much like our drivetrain motors, we set the right intake servo to reverse so that both
+         * Much like our drivetrain motors, we set the right intake servo to reverse so
+         * that both
          * servos work to pull elements into the intake.
          */
 //        leftIntakeServo.setDirection(DcMotorSimple.Direction.REVERSE);
@@ -174,11 +189,9 @@ public class BioBuzzStarterBotGoHomeAuto extends LinearOpMode {
          */
         telemetry.addData("Status", "Initialized");
 
-
         waitForStart();
 
         if (opModeIsActive()) {
-
 
             // go left
             // at time = 1000, it went 67 cm
@@ -190,20 +203,20 @@ public class BioBuzzStarterBotGoHomeAuto extends LinearOpMode {
             mecanumDrive(0, 0.5, 0);
             sleep(thirdTimer);
             mecanumDrive(0, 0, 0);
-            /*launch();
-            mecanumDrive(0, -0.5, 0);
-            sleep(1940);
-            mecanumDrive(0, 0, 0);*/
-
-
-
+            /*
+             * launch();
+             * mecanumDrive(0, -0.5, 0);
+             * sleep(1940);
+             * mecanumDrive(0, 0, 0);
+             */
 
         }
     }
 
-    void mecanumDrive(double forward, double strafe, double rotate){
+    void mecanumDrive(double forward, double strafe, double rotate) {
 
-        /* the denominator is the largest motor power (absolute value) or 1
+        /*
+         * the denominator is the largest motor power (absolute value) or 1
          * This ensures all the powers maintain the same ratio,
          * but only if at least one is out of the range [-1, 1]
          */

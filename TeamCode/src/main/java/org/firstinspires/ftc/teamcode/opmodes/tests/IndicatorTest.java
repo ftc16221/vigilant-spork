@@ -3,12 +3,12 @@ package org.firstinspires.ftc.teamcode.opmodes.tests;
 import android.graphics.Color;
 
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
-import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.eventloop.opmode.Utility;
 
 import org.firstinspires.ftc.teamcode.subassemblies.Indicator;
 import org.firstinspires.ftc.teamcode.util.Global;
 
-@TeleOp(group = Global.OpModeGroup.TEST)
+@Utility(name = "Test Indicator", description = "Tests external robot indicator lights (not control/expansion hub lights)")
 public class IndicatorTest extends OpMode {
 
     Indicator indicator;

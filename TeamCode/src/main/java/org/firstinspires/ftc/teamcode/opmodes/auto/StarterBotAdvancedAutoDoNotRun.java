@@ -146,7 +146,7 @@ public class StarterBotAdvancedAutoDoNotRun extends OpMode {
                     if (!path1_2.isComplete()) {
                         path1_2.execute(navigator);
                     } else {
-                        state = State.FLOWER2;
+                        state = State.MOVING2;
                         timer.reset();
                     }
                 }

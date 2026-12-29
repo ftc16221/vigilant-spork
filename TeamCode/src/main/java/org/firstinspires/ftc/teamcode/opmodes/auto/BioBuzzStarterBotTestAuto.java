@@ -75,8 +75,8 @@ public class BioBuzzStarterBotTestAuto extends LinearOpMode {
     private DcMotor rightBackDrive = null;
     private DcMotorEx launcher = null;
     private DcMotor intake = null;
-    private CRServo leftIntakeServo = null;
-    private CRServo rightIntakeServo = null;
+//    private CRServo leftIntakeServo = null;
+//    private CRServo rightIntakeServo = null;
     private CRServo windmillServo = null;
 
     /*
@@ -125,8 +125,8 @@ public class BioBuzzStarterBotTestAuto extends LinearOpMode {
         intake = hardwareMap.get(DcMotor.class, "intake");
         launcher = hardwareMap.get(DcMotorEx.class, "launcher");
         windmillServo = hardwareMap.get(CRServo.class, "windmill");
-        leftIntakeServo = hardwareMap.get(CRServo.class, "left_intake_servo");
-        rightIntakeServo = hardwareMap.get(CRServo.class, "right_intake_servo");
+//        leftIntakeServo = hardwareMap.get(CRServo.class, "left_intake_servo");
+//        rightIntakeServo = hardwareMap.get(CRServo.class, "right_intake_servo");
 
         /*
          * To drive forward, most robots need the motor on one side to be reversed,
@@ -165,16 +165,16 @@ public class BioBuzzStarterBotTestAuto extends LinearOpMode {
         /*
          * set Feeders to an initial value to initialize the servo controller
          */
-        leftIntakeServo.setPower(0);
-        rightIntakeServo.setPower(0);
+//        leftIntakeServo.setPower(0);
+//        rightIntakeServo.setPower(0);
         windmillServo.setPower(0);
 
         /*
          * Much like our drivetrain motors, we set the right intake servo to reverse so that both
          * servos work to pull elements into the intake.
          */
-        leftIntakeServo.setDirection(DcMotorSimple.Direction.REVERSE);
-        rightIntakeServo.setDirection(DcMotorSimple.Direction.FORWARD);
+//        leftIntakeServo.setDirection(DcMotorSimple.Direction.REVERSE);
+//        rightIntakeServo.setDirection(DcMotorSimple.Direction.FORWARD);
         windmillServo.setDirection(DcMotorSimple.Direction.FORWARD);
 
         /*
@@ -245,8 +245,8 @@ public class BioBuzzStarterBotTestAuto extends LinearOpMode {
 
                 intakePower = 0.5;
                 intake.setPower(intakePower);
-                leftIntakeServo.setPower(intakePower);
-                rightIntakeServo.setPower(intakePower);
+//                leftIntakeServo.setPower(intakePower);
+//                rightIntakeServo.setPower(intakePower);
             }
             telemetry.addData("Flywheel Speed (TPS)", launcher.getVelocity());
             TelemetryPacket packet = new TelemetryPacket();
@@ -262,7 +262,7 @@ public class BioBuzzStarterBotTestAuto extends LinearOpMode {
 
         intakePower = 0;
         intake.setPower(0);
-        leftIntakeServo.setPower(0);
-        rightIntakeServo.setPower(0);
+//        leftIntakeServo.setPower(0);
+//        rightIntakeServo.setPower(0);
     }
 }

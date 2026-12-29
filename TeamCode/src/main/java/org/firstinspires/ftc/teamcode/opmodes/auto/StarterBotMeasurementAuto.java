@@ -54,7 +54,7 @@ public class StarterBotMeasurementAuto extends OpMode {
 
         launcher = hardwareMap.get(DcMotorEx.class, "launcher");
         windmillServo = hardwareMap.get(CRServo.class, "windmill");
-        rightIntakeServo = hardwareMap.get(CRServo.class, "right_intake_servo");
+//        rightIntakeServo = hardwareMap.get(CRServo.class, "right_intake_servo");
         intake = hardwareMap.get(DcMotor.class, "intake");
 
         launcher.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
@@ -183,7 +183,7 @@ public class StarterBotMeasurementAuto extends OpMode {
         windmillServo.setPower(0);
 
         intake.setPower(0);
-        rightIntakeServo.setPower(0);
+//        rightIntakeServo.setPower(0);
     }
 
     private enum State {

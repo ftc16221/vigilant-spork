@@ -58,8 +58,8 @@ import com.qualcomm.robotcore.hardware.Servo;
 public class BioBuzzStarterBotFlowerTeleop extends OpMode {
     private FtcDashboard dash;
 
-    private boolean leftTriggerWasPressedOn1 = false;
     private boolean leftTriggerWasPressedOn2 = false;
+    private boolean leftTriggerWasPressedOn1 = false;
     private boolean isRunning = false;
     private boolean isDown = false;
     private boolean dpadUpWasPressed = false;
@@ -107,6 +107,9 @@ public class BioBuzzStarterBotFlowerTeleop extends OpMode {
 
     // Create a variable to set to the intake.
     double intakePower;
+
+    public static double FLOWER_SERVO_UP = 0;
+    public static double FLOWER_SERVO_DOWN = 0.34;
 
     /*
      * Code to run ONCE when the driver hits INIT
@@ -164,7 +167,7 @@ public class BioBuzzStarterBotFlowerTeleop extends OpMode {
 
         launcher.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(40, 0, 0, 12.5));
         // Set flower servo to its UP position
-        flowerServo.setPosition(0);
+        flowerServo.setPosition(FLOWER_SERVO_UP);
         /*
          * set Feeders to an initial value to initialize the servo controller
          */
@@ -215,34 +218,34 @@ public class BioBuzzStarterBotFlowerTeleop extends OpMode {
          */
         mecanumDrive(-gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x);
         // Launcher presets
-        if (gamepad1.y) {
+        if (gamepad2.y) {
             selectedLauncherTargetVelocity = A_LAUNCHER_TARGET_VELOCITY;
             selectedLauncherMinVelocity = A_LAUNCHER_MIN_VELOCITY;
         }
 
-        if (gamepad1.b) {
+        if (gamepad2.b) {
             selectedLauncherTargetVelocity = B_LAUNCHER_TARGET_VELOCITY;
             selectedLauncherMinVelocity = B_LAUNCHER_MIN_VELOCITY;
         }
 
-        if (gamepad1.a) {
+        if (gamepad2.a) {
             selectedLauncherTargetVelocity = C_LAUNCHER_TARGET_VELOCITY;
             selectedLauncherMinVelocity = C_LAUNCHER_MIN_VELOCITY;
         }
 
         // D-pad fine adjustments
-        if (gamepad1.dpad_up && !dpadUpWasPressed) {
+        if (gamepad2.dpad_up && !dpadUpWasPressed) {
             selectedLauncherTargetVelocity += 25;
             selectedLauncherMinVelocity += 25;
         }
 
-        if (gamepad1.dpad_down && !dpadDownWasPressed) {
+        if (gamepad2.dpad_down && !dpadDownWasPressed) {
             selectedLauncherTargetVelocity -= 25;
             selectedLauncherMinVelocity -= 25;
         }
 
-        dpadUpWasPressed = gamepad1.dpad_up;
-        dpadDownWasPressed = gamepad1.dpad_down;
+        dpadUpWasPressed = gamepad2.dpad_up;
+        dpadDownWasPressed = gamepad2.dpad_down;
         /*
          * Set the intake power variable to equal the right trigger, minus the left trigger.
          * Each trigger outputs a signal from 0-1, with 0 as fully released, and 1 fully depressed.
@@ -255,30 +258,30 @@ public class BioBuzzStarterBotFlowerTeleop extends OpMode {
          * allow us to avoid setting the same motors/servos power more than once per loop. That can
          * create erratic behavior.
          */
-        if (gamepad1.left_bumper && !leftTriggerWasPressedOn1) {
+        if (gamepad2.left_bumper && !leftTriggerWasPressedOn2) {
             isRunning = !isRunning;
 
         }
         intakePower = isRunning ? 1 : 0;
 
 
-        leftTriggerWasPressedOn1 = gamepad1.left_bumper;
+        leftTriggerWasPressedOn2 = gamepad2.left_bumper;
 
-        //intakePower = gamepad1.right_trigger - gamepad1.left_trigger;
+        //intakePower = gamepad2.right_trigger - gamepad2.left_trigger;
 
-        if (gamepad2.left_bumper && !leftTriggerWasPressedOn2) {
+        if (gamepad1.left_bumper && !leftTriggerWasPressedOn1) {
             isDown = !isDown;
 
             if (isDown) {
-                flowerServo.setPosition(flowerLowerHeight); // DOWN
+                flowerServo.setPosition(FLOWER_SERVO_DOWN); // DOWN
             } else {
-                flowerServo.setPosition(0); // UP
+                flowerServo.setPosition(FLOWER_SERVO_UP); // UP
             }
         }
 
-        leftTriggerWasPressedOn2 = gamepad2.left_bumper;
+        leftTriggerWasPressedOn1 = gamepad1.left_bumper;
 
-        //intakePower = gamepad1.right_trigger - gamepad1.left_trigger;
+        //intakePower = gamepad2.right_trigger - gamepad2.left_trigger;
 
         /*
          * The launch() function handles setting motor velocity, and running the windmill servo
@@ -305,7 +308,7 @@ public class BioBuzzStarterBotFlowerTeleop extends OpMode {
          */
         telemetry.addData("Motors", "FL (%.2f), FR (%.2f), BL(%.2f), BR(%.2f)",
                 leftFrontPower, rightFrontPower, leftBackPower, rightBackPower);
-        telemetry.addData("Triggers", "left (%.2f, right (%.2f)",gamepad1.left_trigger, gamepad1.right_trigger);
+        telemetry.addData("Triggers", "left (%.2f, right (%.2f)",gamepad2.left_trigger, gamepad2.right_trigger);
         telemetry.addData("Flywheel Speed (TPS)", launcher.getVelocity());
         telemetry.addData("Flywheel Speed (TPS)", launcher.getVelocity());
         telemetry.addData("Target Velocity", selectedLauncherTargetVelocity);
@@ -347,17 +350,17 @@ public class BioBuzzStarterBotFlowerTeleop extends OpMode {
     void launch() {
 
         // Spin up launcher while right bumper is held
-        if (gamepad1.right_bumper) {
+        if (gamepad2.right_bumper) {
             launcher.setVelocity(selectedLauncherTargetVelocity);
         } else {
             launcher.setVelocity(0);
         }
 
         // Manual windmill control
-        double windmillPower = gamepad1.right_trigger - gamepad1.left_trigger;
+        double windmillPower = gamepad2.right_trigger - gamepad2.left_trigger;
 
         // Automatic feeding when launcher reaches minimum velocity
-        if (gamepad1.right_bumper &&
+        if (gamepad2.right_bumper &&
                 launcher.getVelocity() > selectedLauncherMinVelocity) {
 
             windmillPower = 1;

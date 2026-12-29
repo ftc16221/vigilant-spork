@@ -68,12 +68,12 @@ public class ShootFirstHiveTime extends LinearOpMode {
     private DcMotor rightBackDrive = null;
     private DcMotorEx launcher = null;
     private DcMotor intake = null;
-    private Servo flowerServo = null;
-    private CRServo rightIntakeServo = null;
+   private Servo flowerServo = null;
+//    private CRServo rightIntakeServo = null;
     private CRServo windmillServo = null;
-    public static int firstTimer = 1600;
-    public static int secondTimer = 2900;
-    public static int thirdTimer = 800;
+    public int firstTimer = 1540;
+    public int secondTimer = 2360;
+    public int thirdTimer = 600;
 
     /*
      * These two variables are used to control the velocity of the launcher motor.
@@ -131,8 +131,8 @@ public class ShootFirstHiveTime extends LinearOpMode {
         intake = hardwareMap.get(DcMotor.class, "intake");
         launcher = hardwareMap.get(DcMotorEx.class, "launcher");
         windmillServo = hardwareMap.get(CRServo.class, "windmill");
-        flowerServo = hardwareMap.get(Servo.class, "flower_servo");
-        rightIntakeServo = hardwareMap.get(CRServo.class, "right_intake_servo");
+       flowerServo = hardwareMap.get(Servo.class, "flower_servo");
+//        rightIntakeServo = hardwareMap.get(CRServo.class, "right_intake_servo");
 
         /*
          * To drive forward, most robots need the motor on one side to be reversed,
@@ -171,7 +171,8 @@ public class ShootFirstHiveTime extends LinearOpMode {
         /*
          * set Feeders to an initial value to initialize the servo controller
          */
-        rightIntakeServo.setPower(0);
+//        leftIntakeServo.setPower(0);
+//        rightIntakeServo.setPower(0);
         windmillServo.setPower(0);
 
         /*
@@ -179,7 +180,8 @@ public class ShootFirstHiveTime extends LinearOpMode {
          * that both
          * servos work to pull elements into the intake.
          */
-        rightIntakeServo.setDirection(DcMotorSimple.Direction.FORWARD);
+//        leftIntakeServo.setDirection(DcMotorSimple.Direction.REVERSE);
+//        rightIntakeServo.setDirection(DcMotorSimple.Direction.FORWARD);
         windmillServo.setDirection(DcMotorSimple.Direction.FORWARD);
 
         /*
@@ -250,7 +252,8 @@ public class ShootFirstHiveTime extends LinearOpMode {
 
                 intakePower = 0.5;
                 intake.setPower(intakePower);
-                rightIntakeServo.setPower(intakePower);
+//                leftIntakeServo.setPower(intakePower);
+//                rightIntakeServo.setPower(intakePower);
             }
             telemetry.addData("Flywheel Speed (TPS)", launcher.getVelocity());
             TelemetryPacket packet = new TelemetryPacket();
@@ -266,6 +269,7 @@ public class ShootFirstHiveTime extends LinearOpMode {
 
         intakePower = 0;
         intake.setPower(0);
-        rightIntakeServo.setPower(0);
+//        leftIntakeServo.setPower(0);
+//        rightIntakeServo.setPower(0);
     }
 }

@@ -25,7 +25,9 @@ package org.firstinspires.ftc.teamcode.opmodes.teleop;
 
 
 import static com.qualcomm.robotcore.hardware.DcMotor.RunMode.RUN_TO_POSITION;
+import static com.qualcomm.robotcore.hardware.DcMotor.RunMode.STOP_AND_RESET_ENCODER;
 import static com.qualcomm.robotcore.hardware.DcMotor.ZeroPowerBehavior.BRAKE;
+import static com.qualcomm.robotcore.hardware.DcMotor.ZeroPowerBehavior.FLOAT;
 
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.config.Config;
@@ -49,11 +51,28 @@ import com.qualcomm.robotcore.hardware.Gamepad;
 @TeleOp(name = "BioBuzz Catapult Teleop", group = "StarterBot")
 //@Disabled
 public class BioBuzzCatapultTeleop extends OpMode {
-    final static float LAUNCHER_ENCODER_RESOLUTION = 1425.1F;
+
+    /** MOTOR for CATAPULT **
+        Gear Ratio	99.5:1
+        Gear Ratio Formula	(((1+(46/17))) * (1+(46/11))) * (1+(46/11))
+        No-Load Speed @ 12VDC	60 RPM
+        No-Load Current @12VDC	0.25A
+        Stall Current @12VDC	9.2A
+        Stall Torque @12VDC	133.2 kg.cm (1,850 oz-in)
+        Encoder Resolution	2,786.2 PPR at the Output Shaft
+        Encoder Resolution Formula	((((1+(46/17))) * (1+(46/11))) * (1+(46/11)) * 28)
+     */
+    final static float LAUNCHER_ENCODER_RESOLUTION = 2786.2F;
     public static float CATAPULT_LOAD_POSITION = 0.9F;
     public static float CATAPULT_LAUNCH_POSITION = 1.125F;
     public static float CATAPULT_TOLERANCE = 0.03125F;
-    public boolean catapultLoading = false;
+
+    private enum catapultState {
+        LOADING,
+        FIRING,
+        IDLE
+    }
+    public catapultState catapultLoading = catapultState.IDLE;
     private FtcDashboard dash;
 
     private boolean leftTriggerWasPressed = false;
@@ -271,22 +290,30 @@ public class BioBuzzCatapultTeleop extends OpMode {
          * it goes into the load position... press X to release the catapult and it launches
          * thereafter returning to the load position
          */
-        if ((!catapultLoading) ) {
+        if ((catapultLoading == catapultState.IDLE) && gamepad1.yWasPressed()) {
+            launcher.setZeroPowerBehavior(FLOAT);
+            launcher.setPower(0);
+            launcher.setMode(STOP_AND_RESET_ENCODER);
             launcher.setZeroPowerBehavior(BRAKE);
             launcher.setTargetPosition ((int)(launcher.getCurrentPosition() + CATAPULT_LOAD_POSITION * LAUNCHER_ENCODER_RESOLUTION));
             launcher.setMode(RUN_TO_POSITION);
             launcher.setPower(0.2);
 
             launcher.setTargetPositionTolerance ((int)(CATAPULT_TOLERANCE * LAUNCHER_ENCODER_RESOLUTION));
-            catapultLoading = true;
+            catapultLoading = catapultState.LOADING;
 
         }
-        if ((catapultLoading) && (gamepad1.x) ) {
+        if ((catapultLoading == catapultState.LOADING) && (gamepad1.xWasPressed()) ) {
+            launcher.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+            launcher.setTargetPosition((int) (launcher.getCurrentPosition() + CATAPULT_LAUNCH_POSITION * LAUNCHER_ENCODER_RESOLUTION));
+            launcher.setMode(RUN_TO_POSITION);
+            launcher.setPower(0.2);
+            catapultLoading = catapultState.FIRING;
+        }
+        if (catapultLoading == catapultState.FIRING) {
             launcher.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
             launcher.setPower(0);
-            launcher.setTargetPosition ((int)(CATAPULT_LAUNCH_POSITION * LAUNCHER_ENCODER_RESOLUTION));
-            catapultLoading = false;
-
+            catapultLoading = catapultState.IDLE;
         }
 
 
